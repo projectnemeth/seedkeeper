@@ -1,0 +1,4449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Seedkeeper</title>
+<meta name="claude:search" content="A top-down pixel-art adventure game for kids in 2nd and 3rd grade. Players explore a village, meadow and woods, talk with villagers, and solve math, time, money, reading and spelling challenges to earn the nine Fruit of the Spirit seeds and bring a great tree back to life. Similar to classic educational games like Math Blaster mixed with early Pokemon or Zelda exploration.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seedkeeper">
+<meta name="theme-color" content="#2f7a2e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #2f7a2e; }
+body {
+  font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", "Avenir", "Nunito", "Trebuchet MS", sans-serif;
+  color: #2a2222; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-text-size-adjust: 100%; touch-action: manipulation;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+}
+#view { position: absolute; top: 0; left: 0; image-rendering: -moz-crisp-edges; image-rendering: -webkit-optimize-contrast; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
+.btn {
+  font-family: inherit; font-size: 20px; font-weight: 700; color: #2a2222; background: #fff6dc; border: 3px solid #2a2222;
+  border-radius: 14px; padding: 10px 18px; box-shadow: 0 4px 0 #2a2222; margin: 4px; cursor: pointer; outline: none;
+  -webkit-appearance: none; -webkit-tap-highlight-color: rgba(0,0,0,0); touch-action: manipulation;
+}
+.btn:active { -webkit-transform: translateY(3px); transform: translateY(3px); box-shadow: 0 1px 0 #2a2222; }
+.btn.big { font-size: 24px; padding: 14px 26px; background: #ffd93b; }
+.btn.small { font-size: 16px; padding: 7px 12px; border-radius: 10px; box-shadow: 0 3px 0 #2a2222; }
+.btn.ghost { background: #fff; }
+.btn.danger { background: #ff8a80; }
+.btn.on { background: #9be15d; }
+.btn[disabled] { opacity: 0.45; }
+
+/* HUD */
+#hud { position: absolute; top: 0; left: 0; right: 0; display: none; pointer-events: none; padding: 8px; padding-top: calc(8px + env(safe-area-inset-top)); }
+#hud.show { display: block; }
+.pills { float: left; }
+.pill { display: inline-block; background: rgba(255,255,255,0.88); border: 3px solid #2a2222; border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 18px; margin-right: 6px; margin-bottom: 4px; }
+.hudbtns { float: right; pointer-events: auto; }
+.hudbtns .btn { font-size: 22px; padding: 6px 12px; margin: 0 0 0 6px; }
+/* controls */
+#controls { display: none; }
+#controls.show { display: block; }
+body.scripting #controls { display: none; }
+#dpad { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); width: 168px; height: 168px; }
+#dpad button { position: absolute; width: 58px; height: 58px; border-radius: 14px; border: 3px solid rgba(42,34,34,0.8); background: rgba(255,255,255,0.55); font-size: 26px; color: #2a2222; padding: 0; outline: none; -webkit-appearance: none; }
+#dpad button.on { background: rgba(255,217,59,0.9); }
+#dpad [data-d=up] { left: 55px; top: 0; } #dpad [data-d=down] { left: 55px; top: 110px; }
+#dpad [data-d=left] { left: 0; top: 55px; } #dpad [data-d=right] { left: 110px; top: 55px; }
+#abtn { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(30px + env(safe-area-inset-bottom)); width: 84px; height: 84px; border-radius: 50%; border: 3px solid #2a2222; background: rgba(255,217,59,0.85); font-size: 34px; box-shadow: 0 4px 0 #2a2222; outline: none; -webkit-appearance: none; padding: 0; }
+#abtn:active { -webkit-transform: translateY(3px); transform: translateY(3px); box-shadow: 0 1px 0 #2a2222; }
+
+/* dialogue */
+#dialog { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); width: 92%; max-width: 880px; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  background: #fffaf0; border: 4px solid #2a2222; border-radius: 18px; box-shadow: 0 6px 0 rgba(0,0,0,0.35); padding: 14px 16px 14px 16px; display: none; box-sizing: border-box; min-height: 120px; }
+#dialog.show { display: block; }
+#portrait { float: left; width: 72px; height: 81px; margin-right: 14px; background: #cfe9ff; border: 3px solid #2a2222; border-radius: 12px; image-rendering: pixelated; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; }
+#dname { font-weight: 800; font-size: 17px; color: #8a4a1a; margin-bottom: 4px; min-height: 4px; }
+#dtext { font-size: 23px; line-height: 1.38; min-height: 64px; padding-right: 40px; }
+#dchoices { clear: both; text-align: center; padding-top: 6px; }
+#dchoices .btn { display: inline-block; font-size: 19px; background: #fff; margin: 6px; }
+#dnext { position: absolute; right: 18px; bottom: 10px; font-size: 18px; -webkit-animation: bob 0.8s infinite alternate; animation: bob 0.8s infinite alternate; }
+#dspeak { position: absolute; right: 10px; top: 10px; font-size: 20px; background: #fff; border: 2px solid #2a2222; border-radius: 10px; padding: 2px 6px; -webkit-appearance: none; outline: none; }
+@-webkit-keyframes bob { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(4px); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(4px); } }
+
+/* banner & toast */
+#banner { position: absolute; top: calc(70px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; pointer-events: none; opacity: 0; -webkit-transition: opacity 0.5s; transition: opacity 0.5s; }
+#banner.show { opacity: 1; }
+#banner { font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 3px 0 #2a2222, 2px 0 0 #2a2222, -2px 0 0 #2a2222, 0 -2px 0 #2a2222; }
+#toast { position: absolute; top: calc(120px + env(safe-area-inset-top)); left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #fff; border: 3px solid #2a2222; border-radius: 14px; padding: 8px 16px; font-weight: 800; display: none; }
+#toast.show { display: block; }
+
+/* modal */
+#modal { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(20,30,20,0.55); display: none; }
+#modal.show { display: block; }
+#mcard { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); width: 94%; max-width: 640px; max-height: 92%;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fffaf0; border: 4px solid #2a2222; border-radius: 22px; box-shadow: 0 8px 0 rgba(0,0,0,0.35); padding: 16px; box-sizing: border-box; text-align: center; }
+#mcard h2 { margin: 6px 0 10px; font-size: 28px; }
+#mcard h3 { margin: 10px 0 6px; font-size: 21px; }
+#mcard p { font-size: 19px; margin: 8px 0; line-height: 1.35; }
+.small { font-size: 15px !important; color: #5a4a40; }
+.verse { font-style: normal; background: #fff3c4; border-radius: 12px; padding: 10px 12px; border: 2px dashed #d9b44a; }
+.verse i { font-size: 15px; color: #7a5a20; }
+
+/* challenge */
+.ch-head { overflow: hidden; margin-bottom: 6px; }
+.ch-title { float: left; font-weight: 800; font-size: 20px; color: #8a4a1a; padding-top: 4px; }
+.ch-dots { float: right; font-size: 24px; color: #d9b44a; }
+.ch-dots span { margin-left: 2px; }
+.ch-dots span.on { color: #f2a93b; }
+.ch-q { font-size: 26px; font-weight: 700; margin: 8px 0 10px; line-height: 1.35; }
+.ch-q .big, .ff-q .big { font-size: 40px; letter-spacing: 1px; color: #3d4fb0; }
+.ch-q .seq { font-size: 32px; color: #3d4fb0; }
+.ch-vis { margin: 4px auto 8px; display: none; }
+.ch-vis canvas { background: #f6efdc; border-radius: 14px; border: 2px solid #e2d4ae; }
+.ch-answers { margin: 4px 0; }
+.ch-answers .btn.answer { display: inline-block; width: 44%; min-height: 66px; font-size: 30px; margin: 6px 2%; background: #fff; vertical-align: middle; padding: 8px 6px; }
+.ch-answers.three .btn.answer { width: 29%; margin: 6px 1.5%; }
+.btn.answer.right { background: #9be15d; }
+.btn.answer.wrong { background: #ffb3ab; -webkit-animation: shake 0.4s; animation: shake 0.4s; }
+.ch-feedback { min-height: 30px; font-size: 21px; font-weight: 800; margin: 6px 0; }
+.ch-feedback.good { color: #2d8a2d; }
+.ch-feedback.bad { color: #c0392b; }
+.ch-feedback .hint { font-size: 18px; font-weight: 600; color: #6a4a10; background: #fff3c4; border-radius: 10px; padding: 6px 10px; margin-top: 6px; }
+.ch-feedback .star { color: #e69a00; }
+.ch-foot { margin-top: 6px; }
+.ch-done .burst { font-size: 72px; -webkit-animation: pop 0.6s; animation: pop 0.6s; }
+.ch-done .stars { font-size: 30px !important; font-weight: 800; color: #e69a00; }
+.story { text-align: left; background: #fff; border-radius: 14px; border: 2px solid #e2d4ae; padding: 10px 14px; font-weight: 500; }
+.story h3 { text-align: center; }
+.story p { font-size: 21px !important; line-height: 1.55 !important; }
+.fr { display: inline-block; vertical-align: middle; text-align: center; line-height: 1; }
+.fr b, .fr i { display: block; font-style: normal; padding: 0 6px; }
+.fr b { border-bottom: 3px solid #2a2222; padding-bottom: 2px; }
+.fr i { padding-top: 2px; }
+@-webkit-keyframes shake { 0%,100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-8px); } 75% { -webkit-transform: translateX(8px); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@-webkit-keyframes pop { 0% { -webkit-transform: scale(0.2); } 70% { -webkit-transform: scale(1.2); } 100% { -webkit-transform: scale(1); } }
+@keyframes pop { 0% { transform: scale(0.2); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+/* spelling */
+.clue { font-size: 23px; }
+.sp-slots { margin: 12px 0; }
+.sp-slots.shake { -webkit-animation: shake 0.4s; animation: shake 0.4s; }
+.slot { display: inline-block; width: 48px; height: 56px; line-height: 56px; margin: 3px; border-bottom: 5px solid #2a2222; font-size: 36px; font-weight: 800; color: #3d4fb0; vertical-align: bottom; }
+.slot em { color: #c9b98a; font-style: normal; }
+.slot.filled { background: #e8f4ff; border-radius: 8px 8px 0 0; }
+.tile { display: inline-block; width: 60px; height: 60px; margin: 5px; font-size: 32px; font-weight: 800; font-family: inherit; background: #ffd93b; border: 3px solid #2a2222; border-radius: 12px; box-shadow: 0 4px 0 #2a2222; -webkit-appearance: none; color: #2a2222; padding: 0; outline: none; }
+.tile.used { opacity: 0.25; }
+/* firefly */
+.ff-q { font-size: 22px; font-weight: 700; margin: 4px 0 6px; }
+.ff-wrap canvas { border-radius: 16px; border: 3px solid #2a2222; touch-action: none; }
+/* journal */
+.tabs { margin-bottom: 8px; }
+.tabs button { font-family: inherit; font-size: 17px; font-weight: 800; border: 3px solid #2a2222; background: #fff; border-radius: 12px; padding: 6px 9px; margin: 2px; -webkit-appearance: none; outline: none; color: #2a2222; }
+.tabs button.on { background: #ffd93b; }
+.tabs .close { background: #ffb3ab; }
+ul.quests, ul.gems { list-style: none; padding: 0; margin: 0; text-align: left; }
+ul.quests li { padding: 8px; border-bottom: 2px dashed #e2d4ae; font-size: 19px; overflow: hidden; }
+ul.quests li .qi { float: left; font-size: 26px; margin-right: 10px; }
+ul.quests li.done { opacity: 0.65; }
+ul.gems li { padding: 7px; border-bottom: 2px dashed #e2d4ae; font-size: 18px; }
+.seedgrid { text-align: center; }
+.seedcard { display: inline-block; width: 30%; margin: 1.5%; padding: 8px 2px; font-family: inherit; font-size: 16px; font-weight: 800; border: 3px solid #2a2222; border-radius: 14px; background: #fff; vertical-align: top; -webkit-appearance: none; outline: none; color: #2a2222; }
+.seedcard .emo { display: block; font-size: 38px; }
+.seedcard.no { opacity: 0.5; }
+.seedcard .tag { display: block; font-size: 12px; color: #2d8a2d; }
+.seedcard .tag.go { color: #c06000; }
+.versecard .emo.big { font-size: 64px; }
+.mapwrap canvas { border: 3px solid #2a2222; border-radius: 10px; max-width: 100%; image-rendering: pixelated; }
+/* parent */
+.setrow { overflow: hidden; text-align: left; padding: 8px 4px; border-bottom: 2px dashed #e2d4ae; font-size: 19px; }
+.setrow > span:first-child { float: left; padding-top: 10px; }
+.setrow > span:last-child, .setrow > button { float: right; }
+table.stats { width: 100%; border-collapse: collapse; font-size: 17px; }
+table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px; text-align: left; }
+.hold { position: relative; overflow: hidden; }
+.hold .bar { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; }
+.hold .bar span { display: block; height: 6px; width: 0; background: #3cb371; }
+/* shop */
+.hats { text-align: center; }
+.hat { display: inline-block; width: 30%; margin: 1.5%; vertical-align: top; background: #fff; border: 3px solid #2a2222; border-radius: 14px; padding: 6px 2px; font-size: 15px; }
+.hat canvas { width: 48px; height: 54px; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+.skillgrid .btn.skill { display: inline-block; width: 46%; font-size: 18px; margin: 5px 1.5%; background: #fff; }
+/* seed reveal */
+.seedreveal .glow { font-size: 84px; -webkit-animation: pop 0.7s; animation: pop 0.7s; }
+.seedreveal .big { font-size: 34px !important; }
+/* title */
+#title { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: none; text-align: center; background: linear-gradient(#7cc6f0, #bfe6fb 55%, #7fc650 55%, #5ea83a); overflow: hidden; }
+#title.show { display: block; }
+#title h1 { font-size: 64px; margin: 6vh 0 0; color: #fff; letter-spacing: 2px; text-shadow: 0 5px 0 #2a2222, 3px 0 0 #2a2222, -3px 0 0 #2a2222, 0 -3px 0 #2a2222, 3px 3px 0 #2a2222, -3px 3px 0 #2a2222; }
+#title .sub { font-size: 22px; font-weight: 800; color: #2a2222; margin: 8px 0 0; }
+#titleTree { width: 192px; height: 256px; image-rendering: pixelated; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; margin: 2vh auto 0; display: block; }
+#titleButtons { margin-top: 10px; }
+#titleButtons .btn { display: block; margin: 10px auto; min-width: 280px; }
+.foot { position: absolute; bottom: 8px; left: 0; right: 0; font-size: 13px; color: rgba(255,255,255,0.85); }
+/* creator */
+.creator { overflow: hidden; text-align: left; }
+#cprev { float: left; width: 112px; height: 126px; image-rendering: pixelated; image-rendering: crisp-edges; background: #cfe9ff; border: 3px solid #2a2222; border-radius: 14px; margin-right: 12px; }
+.copts { overflow: hidden; }
+.copts label { display: block; font-weight: 800; font-size: 18px; }
+.copts input { display: block; width: 100%; box-sizing: border-box; font-size: 24px; font-family: inherit; padding: 8px 10px; border: 3px solid #2a2222; border-radius: 12px; margin: 4px 0 8px; -webkit-user-select: text; user-select: text; }
+.crow { margin: 6px 0; }
+.crow > span { display: inline-block; width: 56px; font-weight: 800; font-size: 16px; vertical-align: middle; }
+.sw { display: inline-block; vertical-align: middle; }
+.swatch { display: inline-block; width: 36px; height: 36px; margin: 2px; border: 3px solid #2a2222; border-radius: 50%; -webkit-appearance: none; outline: none; padding: 0; vertical-align: middle; }
+.swatch.word { width: auto; border-radius: 10px; padding: 0 10px; font-family: inherit; font-weight: 800; font-size: 15px; background: #fff; color: #2a2222; }
+.swatch.on { box-shadow: 0 0 0 3px #ffd93b, 0 0 0 6px #2a2222; }
+.swatch.word.on { background: #ffd93b; }
+@media (max-width: 600px), (max-height: 520px) {
+  #dtext { font-size: 19px; min-height: 50px; } #portrait { width: 56px; height: 63px; }
+  .ch-q { font-size: 21px; } .ch-answers .btn.answer { font-size: 24px; min-height: 54px; }
+  #title h1 { font-size: 44px; } #titleTree { width: 120px; height: 160px; }
+  #dpad { -webkit-transform: scale(0.8); transform: scale(0.8); -webkit-transform-origin: left bottom; transform-origin: left bottom; }
+  .tile { width: 48px; height: 48px; font-size: 26px; } .slot { width: 36px; font-size: 28px; }
+}
+
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <div class="pills"><span class="pill" id="hudSeeds">🌱 0/9</span><span class="pill" id="hudGems">💎 0</span><span class="pill" id="hudStars">⭐ 0</span></div>
+  <div class="hudbtns"><button class="btn" id="btnJournal" aria-label="Journal">📖</button><button class="btn" id="btnParent" aria-label="Grown-ups">⚙️</button></div>
+</div>
+
+<div id="controls">
+  <div id="dpad"><button data-d="up" aria-label="Up">▲</button><button data-d="left" aria-label="Left">◀</button><button data-d="right" aria-label="Right">▶</button><button data-d="down" aria-label="Down">▼</button></div>
+  <button id="abtn" aria-label="Talk">💬</button>
+</div>
+
+<div id="banner"></div>
+<div id="toast"></div>
+
+<div id="dialog">
+  <canvas id="portrait" width="16" height="18"></canvas>
+  <div id="dname"></div>
+  <div id="dtext"></div>
+  <div id="dchoices"></div>
+  <button id="dspeak" aria-label="Read aloud">🔊</button>
+  <div id="dnext">▼</div>
+</div>
+
+<div id="modal"><div id="mcard" class="card"></div></div>
+
+<div id="title">
+  <h1>Seedkeeper</h1>
+  <div class="sub">An adventure in the Valley of Hopewell</div>
+  <canvas id="titleTree" width="48" height="64"></canvas>
+  <div id="titleButtons"></div>
+  <div class="foot">Learn · Explore · Grow the Fruit of the Spirit</div>
+</div>
+
+<script>
+(function() {
+  var TILE = 16;
+  var MAP_W = 60, MAP_H = 44;
+  function rand(n) {
+    return Math.floor(Math.random() * n);
+  }
+  function randInt(a, b) {
+    return a + Math.floor(Math.random() * (b - a + 1));
+  }
+  function pick(arr) {
+    return arr[rand(arr.length)];
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = rand(i + 1);
+      var t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+  function clamp(v, a, b) {
+    return v < a ? a : v > b ? b : v;
+  }
+  function $(id) {
+    return document.getElementById(id);
+  }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function wait(ms) {
+    return new Promise(function(r) {
+      setTimeout(r, ms);
+    });
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  var _seed = 1337;
+  function srand() {
+    _seed = _seed * 16807 % 2147483647;
+    return (_seed - 1) / 2147483646;
+  }
+  var SAVE_KEY = "seedkeeper_save_v1";
+  var S = null;
+  function newState() {
+    return {
+      v: 1,
+      name: "Friend",
+      look: { skin: 1, hair: 0, hairStyle: 0, shirt: 0, hat: -1 },
+      grade: 2,
+      readAloud: true,
+      sound: true,
+      px: 23,
+      py: 17,
+      dir: "down",
+      flags: {},
+      seeds: {},
+      // earned (carried) seeds
+      planted: {},
+      // planted seeds
+      gems: {},
+      hats: {},
+      stars: 0,
+      stats: {},
+      bookmarks: 0,
+      playTime: 0,
+      created: Date.now()
+    };
+  }
+  function saveGame() {
+    if (!S) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+    } catch (e) {
+    }
+  }
+  function loadGame() {
+    try {
+      var t = localStorage.getItem(SAVE_KEY);
+      if (t) {
+        var o = JSON.parse(t);
+        var base = newState();
+        for (var k in base) if (!(k in o)) o[k] = base[k];
+        return o;
+      }
+    } catch (e) {
+    }
+    return null;
+  }
+  function clearGame() {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch (e) {
+    }
+  }
+  function flag(k) {
+    return !!(S && S.flags[k]);
+  }
+  function setFlag(k, v) {
+    S.flags[k] = v === void 0 ? true : v;
+    saveGame();
+  }
+  function recordStat(skill, correct) {
+    if (!S.stats[skill]) S.stats[skill] = { c: 0, a: 0 };
+    S.stats[skill].a++;
+    if (correct) S.stats[skill].c++;
+  }
+  var Sound = /* @__PURE__ */ (function() {
+    var ctx = null;
+    function ensure() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          ctx = new AC();
+        } catch (e) {
+          return null;
+        }
+      }
+      if (ctx.state === "suspended" && ctx.resume) {
+        try {
+          ctx.resume();
+        } catch (e) {
+        }
+      }
+      return ctx;
+    }
+    function tone(freq, dur, type, vol, when) {
+      if (!S || !S.sound) return;
+      var c = ensure();
+      if (!c) return;
+      var t = c.currentTime + (when || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(1e-4, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    }
+    var NOTE = { C4: 262, D4: 294, E4: 330, F4: 349, G4: 392, A4: 440, B4: 494, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, C6: 1047 };
+    function melody(seq, tempo, type) {
+      var t = 0;
+      for (var i = 0; i < seq.length; i++) {
+        var n = seq[i][0], d = seq[i][1] * (tempo || 0.22);
+        if (n) tone(NOTE[n], d * 0.95, type || "triangle", 0.13, t);
+        t += d;
+      }
+      return t;
+    }
+    return {
+      unlock: function() {
+        var c = ensure();
+        if (!c) return;
+        try {
+          var b = c.createBuffer(1, 1, 22050);
+          var s = c.createBufferSource();
+          s.buffer = b;
+          s.connect(c.destination);
+          s.start(0);
+        } catch (e) {
+        }
+      },
+      blip: function() {
+        tone(740, 0.04, "square", 0.025);
+      },
+      tap: function() {
+        tone(520, 0.06, "triangle", 0.08);
+      },
+      good: function() {
+        tone(523, 0.12, "triangle", 0.16);
+        tone(659, 0.12, "triangle", 0.16, 0.09);
+        tone(784, 0.22, "triangle", 0.16, 0.18);
+      },
+      bad: function() {
+        tone(247, 0.16, "sine", 0.12);
+        tone(208, 0.22, "sine", 0.1, 0.12);
+      },
+      gem: function() {
+        tone(988, 0.08, "sine", 0.12);
+        tone(1319, 0.08, "sine", 0.12, 0.07);
+        tone(1760, 0.16, "sine", 0.12, 0.14);
+      },
+      step: function() {
+        tone(120, 0.03, "sine", 0.03);
+      },
+      fanfare: function() {
+        melody([["C5", 1], ["E5", 1], ["G5", 1], ["C6", 3]], 0.14, "triangle");
+      },
+      song: function() {
+        return melody([
+          ["C5", 1],
+          ["C5", 1],
+          ["G4", 1],
+          ["A4", 1],
+          ["C5", 2],
+          ["E5", 2],
+          ["D5", 1],
+          ["C5", 1],
+          ["D5", 1],
+          ["E5", 1],
+          ["C5", 4],
+          ["E5", 1],
+          ["F5", 1],
+          ["G5", 2],
+          ["E5", 1],
+          ["C5", 1],
+          ["D5", 2],
+          ["G4", 2],
+          ["C5", 1],
+          ["E5", 1],
+          ["G5", 1],
+          ["E5", 1],
+          ["C6", 4]
+        ], 0.2, "triangle");
+      },
+      bell: function() {
+        tone(523, 1.2, "sine", 0.15);
+        tone(1046, 1, "sine", 0.05);
+        tone(392, 1.4, "sine", 0.1, 0.6);
+        tone(784, 1, "sine", 0.04, 0.6);
+      },
+      bloom: function() {
+        melody([["C5", 1], ["D5", 1], ["E5", 1], ["G5", 1], ["A5", 1], ["G5", 1], ["C6", 4]], 0.16, "sine");
+      }
+    };
+  })();
+  var Voice = /* @__PURE__ */ (function() {
+    var voice = null, unlocked = false;
+    function pickVoice() {
+      if (voice || !window.speechSynthesis) return voice;
+      var vs = speechSynthesis.getVoices() || [];
+      var prefs = ["Samantha", "Karen", "Moira", "Tessa", "Google US English"];
+      for (var p = 0; p < prefs.length; p++) for (var i = 0; i < vs.length; i++) if (vs[i].name.indexOf(prefs[p]) === 0) {
+        voice = vs[i];
+        return voice;
+      }
+      for (var j = 0; j < vs.length; j++) if (/^en[-_]US/i.test(vs[j].lang)) {
+        voice = vs[j];
+        return voice;
+      }
+      return null;
+    }
+    function clean(t) {
+      t = String(t).replace(/<[^>]+>/g, " ");
+      t = t.replace(/[\uD800-\uDFFF]/g, "").replace(/[☀-➿⭐⬆↔-⇿]/g, "");
+      t = t.replace(/(\d)\s*×\s*(\d)/g, "$1 times $2").replace(/(\d)\s*÷\s*(\d)/g, "$1 divided by $2");
+      t = t.replace(/(\d)\s*\+\s*(\d)/g, "$1 plus $2").replace(/(\d)\s*[−-]\s*(\d)/g, "$1 minus $2");
+      t = t.replace(/=\s*\?/g, "equals what?").replace(/_{2,}/g, " blank ").replace(/¢/g, " cents");
+      t = t.replace(/\.\.\./g, ", ");
+      return t.replace(/\s+/g, " ").trim();
+    }
+    return {
+      unlock: function() {
+        if (unlocked || !window.speechSynthesis) return;
+        unlocked = true;
+        try {
+          var u = new SpeechSynthesisUtterance(" ");
+          u.volume = 0;
+          speechSynthesis.speak(u);
+        } catch (e) {
+        }
+      },
+      speak: function(text, force) {
+        if (!window.speechSynthesis || !S) return;
+        if (!S.readAloud && !force) return;
+        try {
+          speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(clean(text));
+          u.rate = 0.9;
+          u.pitch = 1.05;
+          u.lang = "en-US";
+          var v = pickVoice();
+          if (v) u.voice = v;
+          speechSynthesis.speak(u);
+        } catch (e) {
+        }
+      },
+      stop: function() {
+        try {
+          if (window.speechSynthesis) speechSynthesis.cancel();
+        } catch (e) {
+        }
+      }
+    };
+  })();
+  if (window.speechSynthesis && speechSynthesis.addEventListener) {
+    try {
+      speechSynthesis.addEventListener("voiceschanged", function() {
+      });
+    } catch (e) {
+    }
+  }
+  function onPress(elem, fn, upFn) {
+    var touched = false;
+    elem.addEventListener("touchstart", function(e) {
+      touched = true;
+      e.preventDefault();
+      firstGesture();
+      fn(e);
+    }, { passive: false });
+    elem.addEventListener("touchend", function(e) {
+      e.preventDefault();
+      if (upFn) upFn(e);
+    }, { passive: false });
+    elem.addEventListener("touchcancel", function(e) {
+      if (upFn) upFn(e);
+    });
+    elem.addEventListener("mousedown", function(e) {
+      if (touched) return;
+      firstGesture();
+      fn(e);
+    });
+    elem.addEventListener("mouseup", function(e) {
+      if (touched) return;
+      if (upFn) upFn(e);
+    });
+    elem.addEventListener("mouseleave", function(e) {
+      if (touched) return;
+      if (upFn) upFn(e);
+    });
+  }
+  var _gestured = false;
+  function firstGesture() {
+    if (_gestured) return;
+    _gestured = true;
+    Sound.unlock();
+    Voice.unlock();
+  }
+  var T = {
+    GRASS: 0,
+    GRASS2: 1,
+    FLOWER: 2,
+    PATH: 3,
+    WATER: 4,
+    SAND: 5,
+    TREE: 6,
+    PINE: 7,
+    APPLE: 8,
+    BUSH: 9,
+    ROCK: 10,
+    FENCE: 11,
+    BRIDGE: 12,
+    BROKEN: 13,
+    PLOT: 14,
+    FOUNTAIN: 15,
+    PLAZA: 16,
+    REEDS: 17,
+    SIGN: 18,
+    LAMP: 19,
+    WALL: 20,
+    WINDOW: 21,
+    DOOR: 22,
+    SWALL: 23,
+    SWIN: 24,
+    BLOCK: 25,
+    STUMP: 26,
+    LILY: 27,
+    DARK: 28,
+    BED: 29,
+    ROOF: 30,
+    EAVE: 40
+  };
+  var ROOF_COLORS = [["#d65a42", "#a8402e"], ["#4f7fd0", "#365fa6"], ["#55a04c", "#3b7a35"], ["#a5713e", "#7b522a"], ["#80838f", "#5d606b"], ["#9160c0", "#6b4396"]];
+  var SOLID = {};
+  (function() {
+    var s = [T.WATER, T.TREE, T.PINE, T.APPLE, T.BUSH, T.ROCK, T.FENCE, T.BROKEN, T.PLOT, T.FOUNTAIN, T.SIGN, T.LAMP, T.WALL, T.WINDOW, T.DOOR, T.SWALL, T.SWIN, T.BLOCK, T.STUMP, T.LILY, T.BED];
+    for (var i = 0; i < s.length; i++) SOLID[s[i]] = true;
+    for (var r = 0; r < 6; r++) {
+      SOLID[T.ROOF + r] = true;
+      SOLID[T.EAVE + r] = true;
+    }
+  })();
+  function h2(x, y) {
+    var n = x * 374761393 + y * 668265263 | 0;
+    n = Math.imul(n ^ n >>> 13, 1274126177);
+    n = n ^ n >>> 16;
+    return (n >>> 0) / 4294967295;
+  }
+  function R(c, col, x, y, w, h) {
+    c.fillStyle = col;
+    c.fillRect(x, y, w, h);
+  }
+  function disc(c, col, cx, cy, r) {
+    c.fillStyle = col;
+    for (var dy = -r; dy <= r; dy++) {
+      var w = Math.floor(Math.sqrt(r * r - dy * dy) + 0.4);
+      c.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2, 1);
+    }
+  }
+  function newCanvas(w, h) {
+    var cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    return cv;
+  }
+  function noSmooth(c) {
+    c.imageSmoothingEnabled = false;
+    c.webkitImageSmoothingEnabled = false;
+  }
+  function grassBase(c, x, y, tx, ty, base, dot) {
+    R(c, base || "#7fc650", x, y, 16, 16);
+    for (var i = 0; i < 4; i++) {
+      var px = Math.floor(h2(tx * 7 + i, ty * 13 + i * 3) * 15), py = Math.floor(h2(ty * 5 + i * 7, tx * 3 + i) * 14);
+      R(c, dot || "#6cb443", x + px, y + py, 1, 2);
+    }
+  }
+  function drawTile(c, id, x, y, tx, ty, at) {
+    var r = h2(tx, ty), i;
+    if (id >= T.ROOF && id < T.ROOF + 6) {
+      var rc = ROOF_COLORS[id - T.ROOF];
+      R(c, rc[0], x, y, 16, 16);
+      for (i = 0; i < 4; i++) {
+        R(c, rc[1], x, y + i * 4 + 3, 16, 1);
+        R(c, rc[1], x + (i % 2 ? 4 : 12), y + i * 4, 1, 3);
+      }
+      return;
+    }
+    if (id >= T.EAVE && id < T.EAVE + 6) {
+      var ec = ROOF_COLORS[id - T.EAVE];
+      R(c, ec[0], x, y, 16, 16);
+      R(c, ec[1], x, y + 3, 16, 1);
+      R(c, ec[1], x + 8, y, 1, 3);
+      R(c, ec[1], x, y + 7, 16, 1);
+      R(c, ec[1], x, y + 11, 16, 5);
+      R(c, "rgba(0,0,0,0.25)", x, y + 14, 16, 2);
+      return;
+    }
+    switch (id) {
+      case T.GRASS:
+        grassBase(c, x, y, tx, ty);
+        break;
+      case T.GRASS2:
+        grassBase(c, x, y, tx, ty);
+        R(c, "#5ea83a", x + 3, y + 9, 1, 3);
+        R(c, "#5ea83a", x + 5, y + 8, 1, 4);
+        R(c, "#5ea83a", x + 7, y + 10, 1, 2);
+        R(c, "#5ea83a", x + 10, y + 3, 1, 3);
+        R(c, "#5ea83a", x + 12, y + 2, 1, 4);
+        break;
+      case T.FLOWER:
+        grassBase(c, x, y, tx, ty);
+        var fc = ["#ff6b8a", "#ffd93b", "#ffffff", "#b98cff", "#ff9e3b"];
+        for (i = 0; i < 3; i++) {
+          var fx = 2 + Math.floor(h2(tx + i * 11, ty) * 11), fy = 2 + Math.floor(h2(ty + i * 7, tx) * 11);
+          var col = fc[Math.floor(h2(tx * 3 + i, ty * 2) * fc.length)];
+          R(c, col, x + fx - 1, y + fy, 3, 1);
+          R(c, col, x + fx, y + fy - 1, 1, 3);
+          R(c, "#ffe066", x + fx, y + fy, 1, 1);
+        }
+        break;
+      case T.DARK:
+        grassBase(c, x, y, tx, ty, "#64a646", "#558f3b");
+        break;
+      case T.PATH:
+        R(c, "#e0c084", x, y, 16, 16);
+        for (i = 0; i < 4; i++) R(c, "#cfa96a", x + Math.floor(h2(tx + i, ty * 3) * 15), y + Math.floor(h2(ty + i * 5, tx) * 15), 2, 1);
+        if (at && !at(tx, ty - 1, "walkpath")) R(c, "rgba(110,170,70,0.55)", x, y, 16, 1);
+        if (at && !at(tx, ty + 1, "walkpath")) R(c, "rgba(110,170,70,0.55)", x, y + 15, 16, 1);
+        if (at && !at(tx - 1, ty, "walkpath")) R(c, "rgba(110,170,70,0.55)", x, y, 1, 16);
+        if (at && !at(tx + 1, ty, "walkpath")) R(c, "rgba(110,170,70,0.55)", x + 15, y, 1, 16);
+        break;
+      case T.SAND:
+        R(c, "#f0dca0", x, y, 16, 16);
+        for (i = 0; i < 5; i++) R(c, "#dcc282", x + Math.floor(h2(tx + i * 9, ty) * 15), y + Math.floor(h2(ty + i, tx * 7) * 15), 1, 1);
+        break;
+      case T.WATER:
+      case T.LILY:
+        R(c, "#4aa6e0", x, y, 16, 16);
+        R(c, "#6cc0ee", x + Math.floor(r * 8), y + 4 + Math.floor(r * 4), 5, 1);
+        R(c, "#6cc0ee", x + 6 + Math.floor(h2(ty, tx) * 6), y + 11, 4, 1);
+        if (at) {
+          if (!at(tx, ty - 1, "water")) R(c, "#bfe6fb", x, y, 16, 2);
+          if (!at(tx, ty + 1, "water")) R(c, "#3a8cc6", x, y + 14, 16, 2);
+          if (!at(tx - 1, ty, "water")) R(c, "#bfe6fb", x, y, 2, 16);
+          if (!at(tx + 1, ty, "water")) R(c, "#bfe6fb", x + 14, y, 2, 16);
+        }
+        if (id === T.LILY) {
+          disc(c, "#3f9a45", x + 8, y + 8, 4);
+          R(c, "#4aa6e0", x + 8, y + 5, 4, 3);
+          R(c, "#ff9ccc", x + 6, y + 7, 2, 2);
+        }
+        break;
+      case T.TREE:
+      case T.APPLE:
+        grassBase(c, x, y, tx, ty, at && at(tx, ty, "dark") ? "#64a646" : null);
+        R(c, "rgba(0,0,0,0.18)", x + 3, y + 13, 10, 3);
+        R(c, "#7a5230", x + 7, y + 11, 3, 5);
+        disc(c, "#2f7a2e", x + 8, y + 7, 7);
+        disc(c, "#3f9b3b", x + 8, y + 6, 6);
+        disc(c, "#5cb84a", x + 6, y + 4, 2);
+        if (id === T.APPLE) {
+          R(c, "#e8383c", x + 4, y + 7, 2, 2);
+          R(c, "#e8383c", x + 10, y + 5, 2, 2);
+          R(c, "#e8383c", x + 8, y + 10, 2, 2);
+          R(c, "#e8383c", x + 11, y + 9, 2, 2);
+        }
+        break;
+      case T.PINE:
+        grassBase(c, x, y, tx, ty, "#64a646", "#558f3b");
+        R(c, "rgba(0,0,0,0.18)", x + 3, y + 13, 10, 3);
+        R(c, "#6b4526", x + 7, y + 12, 2, 4);
+        for (i = 0; i < 12; i++) {
+          var w = Math.floor(i % 4 * 1.5 + i * 0.5) + 1;
+          R(c, i % 4 === 3 ? "#1f5f3a" : "#2b7a4a", x + 8 - w, y + 1 + i, w * 2, 1);
+        }
+        R(c, "#3f9a5c", x + 6, y + 4, 1, 2);
+        R(c, "#3f9a5c", x + 5, y + 8, 1, 2);
+        break;
+      case T.BUSH:
+        grassBase(c, x, y, tx, ty);
+        R(c, "rgba(0,0,0,0.15)", x + 3, y + 13, 10, 2);
+        disc(c, "#3b8f37", x + 8, y + 9, 6);
+        disc(c, "#4fae46", x + 8, y + 8, 5);
+        R(c, "#7fd16a", x + 5, y + 6, 2, 1);
+        if (r > 0.5) {
+          R(c, "#5b6cff", x + 10, y + 9, 2, 2);
+          R(c, "#5b6cff", x + 6, y + 10, 2, 2);
+        }
+        break;
+      case T.ROCK:
+        grassBase(c, x, y, tx, ty, at && at(tx, ty, "dark") ? "#64a646" : null);
+        disc(c, "#7d7d86", x + 8, y + 10, 5);
+        disc(c, "#a3a3ad", x + 8, y + 9, 4);
+        R(c, "#c8c8d0", x + 6, y + 7, 2, 1);
+        break;
+      case T.STUMP:
+        grassBase(c, x, y, tx, ty, "#64a646", "#558f3b");
+        disc(c, "#7a5230", x + 8, y + 10, 4);
+        disc(c, "#c9a06a", x + 8, y + 9, 3);
+        R(c, "#9a7040", x + 7, y + 9, 2, 1);
+        break;
+      case T.FENCE:
+        grassBase(c, x, y, tx, ty);
+        var hz = at && (at(tx - 1, ty, "fence") || at(tx + 1, ty, "fence"));
+        var vt = at && (at(tx, ty - 1, "fence") || at(tx, ty + 1, "fence"));
+        if (hz || !vt) {
+          R(c, "#a06a3a", x, y + 6, 16, 2);
+          R(c, "#a06a3a", x, y + 10, 16, 2);
+        }
+        if (vt) {
+          R(c, "#a06a3a", x + 6, y, 2, 16);
+          R(c, "#a06a3a", x + 9, y, 2, 16);
+        }
+        R(c, "#7a4d26", x + 6, y + 3, 4, 11);
+        R(c, "#c58a50", x + 6, y + 3, 4, 1);
+        break;
+      case T.BRIDGE:
+        R(c, "#4aa6e0", x, y, 16, 16);
+        R(c, "#b07a40", x, y + 1, 16, 14);
+        for (i = 0; i < 4; i++) R(c, "#8a5a2c", x + i * 4, y + 1, 1, 14);
+        R(c, "#6e451f", x, y, 16, 2);
+        R(c, "#6e451f", x, y + 14, 16, 2);
+        break;
+      case T.BROKEN:
+        R(c, "#4aa6e0", x, y, 16, 16);
+        R(c, "#6cc0ee", x + 2, y + 6, 5, 1);
+        R(c, "#6cc0ee", x + 9, y + 11, 4, 1);
+        R(c, "#8a5a2c", x + (r > 0.5 ? 1 : 9), y + 3, 5, 3);
+        R(c, "#6e451f", x + 3, y + 12, 2, 4);
+        R(c, "#6e451f", x + 11, y + 12, 2, 4);
+        break;
+      case T.PLOT:
+        R(c, "#d8d0bf", x, y, 16, 16);
+        R(c, "#7a4e2c", x + 1, y + 1, 14, 14);
+        for (i = 0; i < 3; i++) R(c, "#5e3a1e", x + 2, y + 3 + i * 4, 12, 1);
+        R(c, "#9c6a40", x + 1, y + 1, 14, 1);
+        break;
+      case T.PLAZA:
+      case T.BLOCK:
+        R(c, "#ddd5c4", x, y, 16, 16);
+        R(c, "#c6bca8", x, y + 7, 16, 1);
+        R(c, "#c6bca8", x, y + 15, 16, 1);
+        R(c, "#c6bca8", x + (ty % 2 ? 4 : 11), y, 1, 7);
+        R(c, "#c6bca8", x + (ty % 2 ? 11 : 4), y + 8, 1, 7);
+        break;
+      case T.FOUNTAIN:
+        R(c, "#ddd5c4", x, y, 16, 16);
+        disc(c, "#8f8f99", x + 8, y + 8, 8);
+        disc(c, "#b8b8c2", x + 8, y + 8, 7);
+        disc(c, "#4aa6e0", x + 8, y + 8, 5);
+        R(c, "#e8f6ff", x + 7, y + 4, 2, 6);
+        break;
+      case T.REEDS:
+        grassBase(c, x, y, tx, ty);
+        for (i = 0; i < 4; i++) {
+          var rx = 2 + i * 3 + Math.floor(r * 2);
+          R(c, "#3f8a34", x + rx, y + 5 + i % 2 * 2, 1, 10);
+          R(c, "#8a5a2c", x + rx, y + 3 + i % 2 * 2, 1, 3);
+        }
+        break;
+      case T.SIGN:
+        if (at && at(tx, ty, "plazaNear")) {
+          R(c, "#ddd5c4", x, y, 16, 16);
+          R(c, "#c6bca8", x, y + 7, 16, 1);
+          R(c, "#c6bca8", x, y + 15, 16, 1);
+        } else grassBase(c, x, y, tx, ty);
+        R(c, "#7a4d26", x + 7, y + 8, 2, 8);
+        R(c, "#5e3a1e", x + 2, y + 2, 12, 8);
+        R(c, "#c99256", x + 3, y + 3, 10, 6);
+        R(c, "#7a4d26", x + 4, y + 5, 8, 1);
+        R(c, "#7a4d26", x + 4, y + 7, 6, 1);
+        break;
+      case T.LAMP:
+        R(c, "#ddd5c4", x, y, 16, 16);
+        R(c, "#c6bca8", x, y + 7, 16, 1);
+        R(c, "#2e2e38", x + 7, y + 5, 2, 11);
+        R(c, "#2e2e38", x + 5, y + 14, 6, 2);
+        R(c, "#2e2e38", x + 5, y + 1, 6, 5);
+        R(c, "#ffe27a", x + 6, y + 2, 4, 3);
+        break;
+      case T.WALL:
+      case T.WINDOW:
+      case T.DOOR:
+        R(c, "#f3e4c6", x, y, 16, 16);
+        R(c, "#e2cfa8", x, y + 5, 16, 1);
+        R(c, "#e2cfa8", x, y + 10, 16, 1);
+        R(c, "#9a6a3a", x, y, 1, 16);
+        R(c, "#9a6a3a", x + 15, y, 1, 16);
+        if (id === T.WINDOW) {
+          R(c, "#7a4d26", x + 3, y + 3, 10, 9);
+          R(c, "#9ad4f5", x + 4, y + 4, 8, 7);
+          R(c, "#7a4d26", x + 7, y + 4, 2, 7);
+          R(c, "#7a4d26", x + 4, y + 7, 8, 1);
+          R(c, "#d6eefc", x + 4, y + 4, 2, 2);
+        }
+        if (id === T.DOOR) {
+          R(c, "#5e3a1e", x + 3, y + 2, 10, 14);
+          R(c, "#9a6236", x + 4, y + 3, 8, 13);
+          R(c, "#7a4d26", x + 8, y + 3, 1, 13);
+          R(c, "#ffd84a", x + 10, y + 9, 1, 2);
+        }
+        break;
+      case T.SWALL:
+      case T.SWIN:
+        R(c, "#b9b2a6", x, y, 16, 16);
+        for (i = 0; i < 4; i++) {
+          R(c, "#9a9488", x, y + i * 4 + 3, 16, 1);
+          R(c, "#9a9488", x + (i % 2 ? 3 : 10), y + i * 4, 1, 3);
+        }
+        if (id === T.SWIN) {
+          R(c, "#5a5650", x + 4, y + 2, 8, 11);
+          R(c, "#ffe9a0", x + 5, y + 3, 6, 9);
+          R(c, "#5a5650", x + 7, y + 3, 2, 9);
+        }
+        break;
+      case T.BED:
+        R(c, "#6e4428", x, y, 16, 16);
+        R(c, "#8a5a35", x + 1, y + 1, 14, 14);
+        var bc = ["#ff6b8a", "#ffd93b", "#b98cff", "#ffffff"];
+        for (i = 0; i < 6; i++) {
+          var bx = 2 + i % 3 * 5, by = 3 + Math.floor(i / 3) * 6;
+          R(c, "#3f8a34", x + bx + 1, y + by + 2, 1, 3);
+          R(c, bc[(i + tx) % 4], x + bx, y + by, 3, 3);
+        }
+        break;
+      default:
+        R(c, "#f0f", x, y, 16, 16);
+    }
+  }
+  var SKINS = ["#ffdcc0", "#f1c27d", "#c68642", "#8d5524"];
+  var HAIRS = ["#5a3a1e", "#e8c060", "#1e1a18", "#b5522a", "#9a9a9a", "#ececec", "#ff8fc8"];
+  var SHIRTS = ["#e04848", "#3d7be0", "#3cb371", "#f2a93b", "#9b59d0", "#ff7fb0", "#20b2aa", "#f5f5f5"];
+  var HATS = [
+    { id: "straw", name: "Straw Hat", cost: 5 },
+    { id: "cap", name: "Red Cap", cost: 8 },
+    { id: "flowers", name: "Flower Crown", cost: 12 },
+    { id: "beanie", name: "Cozy Beanie", cost: 15 },
+    { id: "bow", name: "Big Bow", cost: 15 },
+    { id: "crown", name: "Golden Crown", cost: 30 }
+  ];
+  var _spriteCache = {};
+  function personSprite(look, dir, frame) {
+    var key = JSON.stringify(look) + dir + frame;
+    if (_spriteCache[key]) return _spriteCache[key];
+    var cv = newCanvas(16, 18), c = cv.getContext("2d");
+    c.translate(0, 2);
+    drawPerson(c, look, dir, frame);
+    _spriteCache[key] = cv;
+    return cv;
+  }
+  function drawPerson(c, L, dir, frame) {
+    var skin = L.skinC || SKINS[L.skin || 0], hair = L.hairC || HAIRS[L.hair || 0], shirt = L.shirtC || SHIRTS[L.shirt || 0];
+    var pants = L.pants || "#3a4a6a", side = dir === "left" || dir === "right";
+    if (L.lying) {
+      R(c, "rgba(0,0,0,0.18)", 1, 12, 14, 3);
+      R(c, pants, 1, 9, 5, 3);
+      R(c, shirt, 6, 8, 5, 4);
+      R(c, skin, 11, 7, 4, 5);
+      R(c, hair, 13, 7, 2, 5);
+      R(c, "#ffffff", 2, 9, 3, 1);
+      R(c, "#e04848", 3, 9, 1, 1);
+      return;
+    }
+    R(c, "rgba(0,0,0,0.2)", 4, 14, 8, 2);
+    var lf = frame % 2;
+    if (L.dress) {
+      R(c, shirt, 4, 10, 8, 3);
+      R(c, shirt, 3, 12, 10, 1);
+      R(c, "#4a3a2a", 5 + (lf ? 0 : 1), 13, 2, 2);
+      R(c, "#4a3a2a", 9 - (lf ? 0 : 1), 13, 2, 2);
+    } else if (side) {
+      R(c, pants, 6, 11, 2, 3 - lf);
+      R(c, pants, 8, 11, 2, 2 + lf);
+      R(c, "#3a2a1a", 6, 14 - lf, 2, 1);
+      R(c, "#3a2a1a", 8, 13 + lf, 2, 1);
+    } else {
+      R(c, pants, 5, 11, 2, 3 - lf);
+      R(c, pants, 9, 11, 2, 2 + lf);
+      R(c, "#3a2a1a", 5, 14 - lf, 2, 1);
+      R(c, "#3a2a1a", 9, 13 + lf, 2, 1);
+    }
+    R(c, shirt, 4, 8, 8, 4);
+    if (L.apron) {
+      R(c, "#ffffff", 5, 9, 6, 4);
+    }
+    if (side) {
+      var ax = dir === "left" ? 7 : 7;
+      R(c, shirt, ax + (lf ? -1 : 1), 8, 2, 3);
+      R(c, skin, ax + (lf ? -1 : 1), 11, 2, 1);
+    } else {
+      R(c, shirt, 3, 8, 1, 3);
+      R(c, shirt, 12, 8, 1, 3);
+      R(c, skin, 3, 11, 1, 1);
+      R(c, skin, 12, 11, 1, 1);
+    }
+    R(c, skin, 4, 2, 8, 6);
+    var hs = L.hairStyle || 0;
+    if (dir === "up") {
+      if (hs !== 2) {
+        R(c, hair, 4, 1, 8, 7);
+        if (hs === 1) R(c, hair, 4, 7, 8, 3);
+        if (hs === 3) R(c, hair, 6, 0, 4, 2);
+      } else {
+        R(c, hair, 4, 5, 8, 2);
+      }
+    } else {
+      if (hs !== 2) {
+        R(c, hair, 4, 1, 8, 2);
+        if (side) {
+          if (dir === "left") {
+            R(c, hair, 9, 2, 3, 4);
+            R(c, hair, 4, 2, 2, 1);
+          } else {
+            R(c, hair, 4, 2, 3, 4);
+            R(c, hair, 10, 2, 2, 1);
+          }
+          if (hs === 1) {
+            if (dir === "left") R(c, hair, 9, 5, 3, 4);
+            else R(c, hair, 4, 5, 3, 4);
+          }
+        } else {
+          R(c, hair, 4, 2, 1, 3);
+          R(c, hair, 11, 2, 1, 3);
+          R(c, hair, 5, 2, 2, 1);
+          if (hs === 1) {
+            R(c, hair, 3, 3, 2, 6);
+            R(c, hair, 11, 3, 2, 6);
+          }
+        }
+        if (hs === 3) R(c, hair, 6, 0, 4, 2);
+      } else {
+        R(c, hair, 4, 4, 1, 2);
+        R(c, hair, 11, 4, 1, 2);
+      }
+      if (dir === "down") {
+        R(c, "#2a2222", 6, 4, 1, 2);
+        R(c, "#2a2222", 9, 4, 1, 2);
+        R(c, "rgba(255,120,130,0.55)", 5, 6, 1, 1);
+        R(c, "rgba(255,120,130,0.55)", 10, 6, 1, 1);
+        if (L.glasses) {
+          R(c, "#333", 5, 4, 3, 1);
+          R(c, "#333", 8, 4, 3, 1);
+        }
+        if (L.beard) R(c, L.beardC || hair, 5, 6, 6, 2);
+      } else if (side) {
+        var ex = dir === "left" ? 5 : 10;
+        R(c, "#2a2222", ex, 4, 1, 2);
+        if (L.glasses) R(c, "#333", dir === "left" ? 4 : 9, 4, 3, 1);
+        if (L.beard) R(c, L.beardC || hair, dir === "left" ? 4 : 8, 6, 4, 2);
+      }
+    }
+    if (L.bandage) {
+      R(c, "#ffffff", 4, 3, 8, 1);
+    }
+    drawHat(c, L.hat, dir);
+  }
+  function drawHat(c, hat, dir) {
+    if (hat == null || hat === -1) return;
+    var id = typeof hat === "number" ? HATS[hat] && HATS[hat].id : hat;
+    switch (id) {
+      case "straw":
+        R(c, "#c9a24a", 2, 2, 12, 1);
+        R(c, "#e8c96a", 2, 1, 12, 1);
+        R(c, "#e8c96a", 5, -1, 6, 2);
+        R(c, "#e04848", 5, 0, 6, 1);
+        break;
+      case "cap":
+        R(c, "#e04848", 4, 0, 8, 2);
+        if (dir !== "up") R(c, "#b83030", dir === "left" ? 2 : dir === "right" ? 8 : 4, 2, 6, 1);
+        break;
+      case "flowers":
+        R(c, "#3f9a45", 4, 1, 8, 1);
+        R(c, "#ff6b8a", 4, 0, 2, 2);
+        R(c, "#ffd93b", 7, 0, 2, 2);
+        R(c, "#b98cff", 10, 0, 2, 2);
+        break;
+      case "beanie":
+        R(c, "#3d7be0", 4, 0, 8, 3);
+        R(c, "#2a5cb0", 4, 2, 8, 1);
+        R(c, "#ffffff", 7, -1, 2, 1);
+        break;
+      case "bow":
+        R(c, "#ff5fa2", 9, 0, 2, 2);
+        R(c, "#ff5fa2", 12, 0, 2, 2);
+        R(c, "#d63d80", 11, 0, 1, 2);
+        break;
+      case "crown":
+        R(c, "#ffcf3b", 4, 0, 8, 2);
+        R(c, "#ffcf3b", 4, -1, 1, 1);
+        R(c, "#ffcf3b", 7, -1, 2, 1);
+        R(c, "#ffcf3b", 11, -1, 1, 1);
+        R(c, "#e04848", 7, 0, 2, 1);
+        break;
+      case "kerchief":
+        R(c, "#e8dcc0", 3, 0, 10, 3);
+        R(c, "#8a5a2c", 3, 2, 10, 1);
+        if (dir !== "up") {
+          R(c, "#e8dcc0", 3, 3, 1, 4);
+          R(c, "#e8dcc0", 12, 3, 1, 4);
+        }
+        break;
+      case "chef":
+        R(c, "#ffffff", 4, -2, 8, 4);
+        R(c, "#e6e6e6", 4, 1, 8, 1);
+        break;
+      case "hardhat":
+        R(c, "#ffcc33", 4, 0, 8, 2);
+        R(c, "#e0a800", 3, 2, 10, 1);
+        break;
+      case "tophat":
+        R(c, "#2e2e38", 5, -2, 6, 3);
+        R(c, "#2e2e38", 3, 1, 10, 1);
+        break;
+    }
+  }
+  function sheepSprite(dir, frame, lost) {
+    var key = "sheep" + dir + frame + (lost ? "l" : "");
+    if (_spriteCache[key]) return _spriteCache[key];
+    var cv = newCanvas(16, 16), c = cv.getContext("2d");
+    R(c, "rgba(0,0,0,0.2)", 3, 13, 10, 2);
+    var lf = frame % 2;
+    R(c, "#333", 4, 11, 1, 3 - lf);
+    R(c, "#333", 7, 11, 1, 2 + lf);
+    R(c, "#333", 9, 11, 1, 3 - lf);
+    R(c, "#333", 11, 11, 1, 2 + lf);
+    disc(c, "#e8e8e8", 8, 8, 5);
+    disc(c, "#ffffff", 8, 7, 4);
+    disc(c, "#ffffff", 5, 6, 2);
+    disc(c, "#ffffff", 10, 5, 2);
+    var hx = dir === "left" ? 1 : dir === "right" ? 11 : 6;
+    if (dir !== "up") {
+      R(c, "#2a2a2a", hx, 6, 4, 4);
+      R(c, "#fff", hx + (dir === "left" ? 1 : 2), 7, 1, 1);
+      R(c, "#2a2a2a", hx - (dir === "left" ? 0 : 0), 5, 1, 1);
+    }
+    if (lost) {
+      R(c, "#ff5fa2", 6, 3, 2, 2);
+    }
+    _spriteCache[key] = cv;
+    return cv;
+  }
+  function chickenSprite(dir, frame) {
+    var key = "chick" + dir + frame;
+    if (_spriteCache[key]) return _spriteCache[key];
+    var cv = newCanvas(16, 16), c = cv.getContext("2d");
+    R(c, "rgba(0,0,0,0.2)", 5, 13, 7, 2);
+    var f = dir === "left";
+    R(c, "#f2a93b", f ? 7 : 8, 12, 1, 2 - frame % 2);
+    R(c, "#f2a93b", f ? 9 : 6, 12, 1, 1 + frame % 2);
+    disc(c, "#ffffff", 8, 9, 4);
+    R(c, "#ffffff", f ? 4 : 9, 4, 3, 5);
+    R(c, "#e04848", f ? 5 : 10, 3, 2, 1);
+    R(c, "#ffb020", f ? 3 : 12, 6, 1, 1);
+    R(c, "#222", f ? 5 : 10, 5, 1, 1);
+    R(c, "#e6e6e6", f ? 9 : 4, 8, 3, 2);
+    _spriteCache[key] = cv;
+    return cv;
+  }
+  function catSprite(frame) {
+    var key = "cat" + frame;
+    if (_spriteCache[key]) return _spriteCache[key];
+    var cv = newCanvas(16, 16), c = cv.getContext("2d");
+    R(c, "rgba(0,0,0,0.2)", 3, 13, 10, 2);
+    R(c, "#f0923a", 4, 9, 8, 4);
+    R(c, "#f0923a", 9, 5, 5, 5);
+    R(c, "#f0923a", 9, 4, 1, 1);
+    R(c, "#f0923a", 13, 4, 1, 1);
+    R(c, "#222", 10, 7, 1, 1);
+    R(c, "#222", 12, 7, 1, 1);
+    R(c, "#ffb0b0", 11, 8, 1, 1);
+    R(c, "#c86f22", 5, 10, 1, 2);
+    R(c, "#c86f22", 7, 10, 1, 2);
+    R(c, "#f0923a", 2, frame % 2 ? 6 : 7, 2, 4);
+    _spriteCache[key] = cv;
+    return cv;
+  }
+  var FRUITS = [
+    { id: "love", name: "Love", emoji: "\u{1F353}", color: "#ff3b5c" },
+    { id: "joy", name: "Joy", emoji: "\u{1F34B}", color: "#ffd93b" },
+    { id: "peace", name: "Peace", emoji: "\u{1F350}", color: "#9be15d" },
+    { id: "patience", name: "Patience", emoji: "\u{1F347}", color: "#8e5bd6" },
+    { id: "kindness", name: "Kindness", emoji: "\u{1F351}", color: "#ffa58a" },
+    { id: "goodness", name: "Goodness", emoji: "\u{1F34E}", color: "#e8383c" },
+    { id: "faithfulness", name: "Faithfulness", emoji: "\u{1F34A}", color: "#ff9b2f" },
+    { id: "gentleness", name: "Gentleness", emoji: "\u{1F352}", color: "#c2185b" },
+    { id: "selfcontrol", name: "Self-Control", emoji: "\u{1F34D}", color: "#e6b422" }
+  ];
+  var _treeCache = {};
+  function greatTreeSprite(stage) {
+    if (_treeCache[stage]) return _treeCache[stage];
+    var cv = newCanvas(48, 64), c = cv.getContext("2d");
+    R(c, "rgba(0,0,0,0.2)", 6, 58, 36, 5);
+    R(c, "#6b4526", 19, 34, 10, 26);
+    R(c, "#6b4526", 14, 55, 20, 4);
+    R(c, "#6b4526", 11, 58, 6, 2);
+    R(c, "#6b4526", 31, 58, 6, 2);
+    R(c, "#8a5a35", 21, 34, 3, 24);
+    var bc = stage === 0 ? "#7d6a5a" : "#6b4526";
+    R(c, bc, 12, 26, 12, 3);
+    R(c, bc, 26, 22, 12, 3);
+    R(c, bc, 10, 18, 3, 10);
+    R(c, bc, 36, 14, 3, 10);
+    R(c, bc, 22, 12, 4, 24);
+    R(c, bc, 16, 16, 3, 10);
+    R(c, bc, 30, 8, 3, 16);
+    if (stage === 0) {
+      R(c, bc, 6, 14, 6, 2);
+      R(c, bc, 38, 10, 6, 2);
+      R(c, bc, 20, 6, 3, 8);
+    }
+    if (stage >= 1) {
+      var leaf = stage === 1 ? "#8fd16a" : "#3f9b3b", dark = stage === 1 ? "#6cb84a" : "#2f7a2e";
+      var blobs = stage === 1 ? [[11, 16, 4], [37, 12, 4], [24, 9, 5], [17, 14, 3], [31, 8, 3]] : [[24, 18, 16], [12, 22, 10], [36, 20, 10], [24, 8, 10], [16, 12, 8], [33, 10, 8]];
+      var i;
+      for (i = 0; i < blobs.length; i++) disc(c, dark, blobs[i][0], blobs[i][1] + 1, blobs[i][2]);
+      for (i = 0; i < blobs.length; i++) disc(c, leaf, blobs[i][0], blobs[i][1], blobs[i][2] - 1);
+      if (stage >= 2) {
+        disc(c, "#5cb84a", 18, 8, 4);
+        disc(c, "#5cb84a", 30, 12, 3);
+        disc(c, "#5cb84a", 12, 18, 3);
+      }
+      if (stage >= 3) {
+        var spots = [[10, 18], [16, 10], [22, 5], [30, 7], [37, 15], [40, 24], [30, 25], [20, 24], [12, 28], [26, 15], [34, 30], [18, 32], [8, 24], [44, 20]];
+        for (i = 0; i < spots.length; i++) {
+          var fcol = FRUITS[i % 9].color;
+          R(c, "#ffd1e8", spots[i][0] + 2, spots[i][1] - 2, 2, 2);
+          R(c, fcol, spots[i][0], spots[i][1], 3, 3);
+          R(c, "rgba(255,255,255,0.7)", spots[i][0], spots[i][1], 1, 1);
+        }
+      }
+    }
+    _treeCache[stage] = cv;
+    return cv;
+  }
+  function fruitBushSprite(fi) {
+    var key = "fb" + fi;
+    if (_spriteCache[key]) return _spriteCache[key];
+    var cv = newCanvas(16, 16), c = cv.getContext("2d");
+    disc(c, "#2f7a2e", 8, 8, 6);
+    disc(c, "#4fae46", 8, 7, 5);
+    var col = FRUITS[fi].color;
+    R(c, col, 4, 6, 3, 3);
+    R(c, col, 9, 4, 3, 3);
+    R(c, col, 8, 9, 3, 3);
+    R(c, "rgba(255,255,255,0.7)", 4, 6, 1, 1);
+    R(c, "rgba(255,255,255,0.7)", 9, 4, 1, 1);
+    _spriteCache[key] = cv;
+    return cv;
+  }
+  function gemSprite(t) {
+    var cv = _spriteCache["gem"];
+    if (!cv) {
+      cv = newCanvas(16, 16);
+      var c = cv.getContext("2d");
+      R(c, "#7be3ff", 6, 4, 4, 1);
+      R(c, "#4fc3f7", 5, 5, 6, 2);
+      R(c, "#29a8e0", 6, 7, 4, 2);
+      R(c, "#1b8ac2", 7, 9, 2, 2);
+      R(c, "#ffffff", 6, 5, 1, 1);
+      _spriteCache["gem"] = cv;
+    }
+    return cv;
+  }
+  function pouchSprite() {
+    var cv = _spriteCache["pouch"];
+    if (!cv) {
+      cv = newCanvas(16, 16);
+      var c = cv.getContext("2d");
+      R(c, "rgba(0,0,0,0.2)", 4, 13, 8, 2);
+      disc(c, "#8a5a2c", 8, 10, 4);
+      R(c, "#8a5a2c", 6, 5, 4, 3);
+      R(c, "#e8c060", 6, 6, 4, 1);
+      R(c, "#ffd84a", 9, 9, 2, 2);
+      _spriteCache["pouch"] = cv;
+    }
+    return cv;
+  }
+  var map = new Uint8Array(MAP_W * MAP_H);
+  function tget(x, y) {
+    if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return T.TREE;
+    return map[y * MAP_W + x];
+  }
+  function tset(x, y, t) {
+    if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return;
+    map[y * MAP_W + x] = t;
+  }
+  function rect(x0, y0, x1, y1, t) {
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) tset(x, y, t);
+  }
+  function hline(x0, x1, y, t) {
+    var a = Math.min(x0, x1), b = Math.max(x0, x1);
+    for (var x = a; x <= b; x++) tset(x, y, t);
+  }
+  function vline(x, y0, y1, t) {
+    var a = Math.min(y0, y1), b = Math.max(y0, y1);
+    for (var y = a; y <= b; y++) tset(x, y, t);
+  }
+  var houses = [];
+  function house(x, y, w, roof, opts) {
+    opts = opts || {};
+    var wallRows = opts.wallRows || 2, stone = !!opts.stone;
+    var doorX = x + (opts.door != null ? opts.door : Math.floor(w / 2));
+    for (var i = 0; i < w; i++) {
+      tset(x + i, y, T.ROOF + roof);
+      tset(x + i, y + 1, T.EAVE + roof);
+    }
+    for (var r = 0; r < wallRows; r++) for (var j = 0; j < w; j++) {
+      var isWin = (j === 1 || j === w - 2) && r === 0 && x + j !== doorX;
+      tset(x + j, y + 2 + r, stone ? isWin ? T.SWIN : T.SWALL : isWin ? T.WINDOW : T.WALL);
+    }
+    var doorY = y + 1 + wallRows;
+    tset(doorX, doorY, T.DOOR);
+    houses.push({ x, y, w, doorX, doorY, name: opts.name || "" });
+    return { doorX, doorY };
+  }
+  var POI = {
+    start: { x: 23, y: 17 },
+    bridgeY: 22,
+    bridgeX0: 17,
+    bridgeX1: 19,
+    treeX: 29,
+    treeY: 18,
+    // great tree top-left tile (3x3 footprint)
+    plots: [[26, 24], [28, 24], [30, 24], [32, 24], [34, 24], [27, 26], [29, 26], [31, 26], [33, 26]],
+    glade: { x: 9, y: 8 },
+    pen: { x0: 46, y0: 7, x1: 55, y1: 15 },
+    lostSheep: { x: 14, y: 32 },
+    pouch: { x: 26, y: 39 }
+  };
+  var SIGNS = {};
+  function buildMap() {
+    _seed = 4242;
+    var x, y;
+    for (y = 0; y < MAP_H; y++) for (x = 0; x < MAP_W; x++) {
+      var r = srand();
+      tset(x, y, r < 0.1 ? T.GRASS2 : r < 0.135 ? T.FLOWER : T.GRASS);
+    }
+    for (y = 0; y < MAP_H; y++) for (x = 0; x <= 16; x++) {
+      var rr2 = srand();
+      tset(x, y, rr2 < 0.62 ? rr2 < 0.36 ? T.PINE : T.TREE : rr2 < 0.66 ? T.STUMP : rr2 < 0.7 ? T.ROCK : T.DARK);
+    }
+    for (y = 0; y < MAP_H; y++) {
+      var cx = 18;
+      if (y < 18) cx = 18 + Math.round(Math.sin(y * 0.45) * 0.9);
+      if (y > 27) cx = 18 + Math.round(Math.sin(y * 0.4 + 1) * 0.9);
+      hline(cx - 1, cx + 1, y, T.WATER);
+      if (tget(cx + 2, y) !== T.WATER) tset(cx + 2, y, y % 5 === 0 || y % 7 === 0 ? T.REEDS : T.SAND);
+      tset(cx - 2, y, T.SAND);
+    }
+    for (y = 30; y < 43; y++) for (x = 2; x < 17; x++) {
+      var dx = (x - 9) / 6.2, dy = (y - 37.5) / 3.8, d = dx * dx + dy * dy;
+      if (d < 1) tset(x, y, srand() < 0.08 ? T.LILY : T.WATER);
+      else if (d < 1.5) tset(x, y, T.SAND);
+    }
+    function clear(x0, y0, x1, y1, t) {
+      rect(x0, y0, x1, y1, t || T.DARK);
+    }
+    hline(10, 16, 22, T.PATH);
+    vline(10, 11, 22, T.PATH);
+    vline(10, 22, 28, T.PATH);
+    hline(6, 10, 29, T.PATH);
+    vline(11, 28, 32, T.PATH);
+    hline(10, 11, 28, T.PATH);
+    hline(11, 15, 32, T.PATH);
+    for (y = 3; y <= 13; y++) for (x = 3; x <= 15; x++) {
+      var gx = (x - 9) / 5.5, gy = (y - 8) / 4.5;
+      if (gx * gx + gy * gy < 1) tset(x, y, srand() < 0.22 ? T.FLOWER : srand() < 0.2 ? T.GRASS2 : T.GRASS);
+    }
+    clear(2, 24, 9, 32, T.GRASS);
+    rect(2, 33, 3, 33, T.DARK);
+    house(3, 24, 5, 3, { door: 2, name: "Barnaby" });
+    hline(3, 8, 31, T.BED);
+    tset(8, 25, T.BED);
+    tset(8, 26, T.BED);
+    vline(5, 28, 29, T.PATH);
+    clear(12, 31, 15, 33, T.GRASS);
+    vline(4, 13, 20, T.DARK);
+    hline(4, 9, 20, T.DARK);
+    hline(9, 10, 20, T.DARK);
+    hline(3, 6, 6, T.DARK);
+    vline(3, 3, 6, T.DARK);
+    hline(13, 15, 17, T.DARK);
+    vline(13, 17, 22, T.DARK);
+    for (x = 0; x < MAP_W; x++) {
+      tset(x, 0, T.PINE);
+      tset(x, 1, x < 17 ? T.PINE : T.TREE);
+      tset(x, MAP_H - 1, T.PINE);
+      tset(x, MAP_H - 2, x < 17 ? T.PINE : T.TREE);
+    }
+    for (y = 0; y < MAP_H; y++) {
+      tset(0, y, T.PINE);
+      tset(1, y, T.PINE);
+      tset(MAP_W - 1, y, T.TREE);
+      tset(MAP_W - 2, y, T.TREE);
+    }
+    for (y = 0; y < 2; y++) hline(17, 19, y, T.WATER);
+    for (y = MAP_H - 2; y < MAP_H; y++) hline(17, 19, y, T.WATER);
+    var groves = [[50, 2, 57, 4], [22, 2, 26, 4], [36, 2, 40, 3], [52, 38, 57, 41], [20, 40, 23, 41], [55, 17, 57, 20]];
+    for (var g = 0; g < groves.length; g++) {
+      var G = groves[g];
+      for (y = G[1]; y <= G[3]; y++) for (x = G[0]; x <= G[2]; x++) if (srand() < 0.6) tset(x, y, srand() < 0.75 ? T.TREE : T.BUSH);
+    }
+    tset(56, 3, T.GRASS);
+    tset(55, 3, T.GRASS);
+    tset(55, 4, T.GRASS);
+    tset(55, 5, T.GRASS);
+    tset(56, 40, T.GRASS);
+    tset(55, 40, T.GRASS);
+    tset(55, 39, T.GRASS);
+    tset(55, 37, T.GRASS);
+    tset(55, 38, T.GRASS);
+    tset(21, 41, T.GRASS);
+    tset(21, 40, T.GRASS);
+    tset(21, 39, T.GRASS);
+    hline(20, 57, 22, T.PATH);
+    vline(30, 9, 41, T.PATH);
+    hline(16, 20, 22, T.PATH);
+    for (x = POI.bridgeX0; x <= POI.bridgeX1; x++) tset(x, POI.bridgeY, flag("bridgeFixed") ? T.BRIDGE : T.BROKEN);
+    tset(16, POI.bridgeY, T.PATH);
+    tset(20, POI.bridgeY, T.PATH);
+    rect(25, 17, 35, 28, T.PLAZA);
+    rect(POI.treeX, POI.treeY, POI.treeX + 2, POI.treeY + 2, T.BLOCK);
+    for (var p = 0; p < POI.plots.length; p++) tset(POI.plots[p][0], POI.plots[p][1], T.PLOT);
+    tset(25, 17, T.LAMP);
+    tset(35, 17, T.LAMP);
+    tset(25, 28, T.LAMP);
+    tset(35, 28, T.LAMP);
+    tset(26, 19, T.SIGN);
+    SIGNS["26,19"] = "practice";
+    tset(27, 21, T.SIGN);
+    SIGNS["27,21"] = "garden";
+    rect(37, 24, 43, 28, T.PLAZA);
+    tset(40, 26, T.FOUNTAIN);
+    tset(37, 24, T.BUSH);
+    tset(43, 28, T.BUSH);
+    house(21, 13, 5, 1, { name: "Home" });
+    vline(23, 17, 21, T.PATH);
+    house(36, 13, 5, 2, { name: "Ruth" });
+    vline(38, 17, 21, T.PATH);
+    rect(41, 14, 44, 19, T.GRASS);
+    hline(41, 44, 14, T.FENCE);
+    vline(44, 14, 19, T.FENCE);
+    tset(44, 17, T.GRASS);
+    house(28, 4, 5, 4, { stone: true, wallRows: 3, name: "Bell Tower" });
+    house(35, 6, 6, 5, { name: "Library" });
+    hline(31, 38, 10, T.PATH);
+    house(21, 31, 5, 0, { name: "Bakery" });
+    house(32, 31, 6, 3, { name: "Inn" });
+    house(39, 31, 5, 5, { name: "Shop" });
+    rect(21, 35, 44, 37, T.PLAZA);
+    tset(21, 35, T.BUSH);
+    tset(44, 37, T.BUSH);
+    tset(28, 35, T.LAMP);
+    tset(37, 37, T.LAMP);
+    var pen = POI.pen;
+    hline(pen.x0 - 1, pen.x1 + 1, pen.y0 - 1, T.FENCE);
+    hline(pen.x0 - 1, pen.x1 + 1, pen.y1 + 1, T.FENCE);
+    vline(pen.x0 - 1, pen.y0 - 1, pen.y1 + 1, T.FENCE);
+    vline(pen.x1 + 1, pen.y0 - 1, pen.y1 + 1, T.FENCE);
+    for (y = pen.y0; y <= pen.y1; y++) for (x = pen.x0; x <= pen.x1; x++) tset(x, y, srand() < 0.2 ? T.FLOWER : T.GRASS);
+    tset(pen.x0 - 1, 11, T.PATH);
+    vline(43, 11, 21, T.PATH);
+    hline(43, 45, 11, T.PATH);
+    for (y = 26; y <= 36; y += 2) for (x = 47; x <= 56; x += 3) tset(x, y, T.APPLE);
+    vline(43, 23, 30, T.PATH);
+    tset(42, 33, T.SIGN);
+    SIGNS["42,33"] = "orchard";
+    tset(21, 24, T.SIGN);
+    SIGNS["21,24"] = "bridge";
+    tset(16, 24, T.SIGN);
+    SIGNS["16,24"] = "woods";
+    tset(29, 10, T.SIGN);
+    SIGNS["29,10"] = "tower";
+    var deco = [[24, 26], [37, 20], [45, 24], [52, 20], [48, 38], [33, 12], [26, 11], [54, 30], [41, 40]];
+    for (var d = 0; d < deco.length; d++) if (tget(deco[d][0], deco[d][1]) <= T.FLOWER) tset(deco[d][0], deco[d][1], d % 2 ? T.ROCK : T.BUSH);
+  }
+  function tileQuery(x, y, what) {
+    var t = tget(x, y);
+    if (what === "water") return t === T.WATER || t === T.LILY || t === T.BROKEN || t === T.BRIDGE || x < 0 || x >= MAP_W || y < 0 || y >= MAP_H;
+    if (what === "walkpath") return t === T.PATH || t === T.BRIDGE || t === T.PLAZA || t === T.DOOR || t === T.LAMP || t === T.SIGN;
+    if (what === "fence") return t === T.FENCE;
+    if (what === "dark") return x <= 16;
+    if (what === "plazaNear") return tget(x - 1, y) === T.PLAZA || tget(x + 1, y) === T.PLAZA;
+    return false;
+  }
+  function regionAt(x, y) {
+    if (x <= 16) {
+      var gx = x - POI.glade.x, gy = y - POI.glade.y;
+      if (gx * gx + gy * gy < 30) return "Firefly Glade";
+      if (y >= 31) return "Mirror Lake";
+      if (y >= 23 && x <= 9) return "Barnaby's Cabin";
+      return "Whispering Woods";
+    }
+    if (x >= 42 && y <= 20) return "Sunny Meadow";
+    if (x >= 44 && y >= 24) return "Apple Orchard";
+    if (y <= 11 && x >= 20) return "Bell Tower Hill";
+    if (y >= 30) return "Market Lane";
+    return "Hopewell Village";
+  }
+  var NPCS = [
+    { id: "ruth", name: "Grandma Ruth", x: 33, y: 19, dir: "down", look: { skin: 0, hairC: "#ececec", hairStyle: 3, shirtC: "#5aa05a", dress: true, apron: true } },
+    { id: "eli", name: "Shepherd Eli", x: 44, y: 10, dir: "down", look: { skin: 2, hair: 0, beard: true, shirtC: "#c9a66b", pants: "#6b5a3a", hat: "kerchief" } },
+    { id: "miriam", name: "Miriam", x: 41, y: 27, dir: "left", look: { skin: 1, hair: 2, hairStyle: 1, shirtC: "#ff7fb0", dress: true } },
+    { id: "benny", name: "Benny", x: 39, y: 27, dir: "right", look: { skin: 1, hair: 2, shirtC: "#f2c94c", pants: "#3a5a9a" } },
+    { id: "caleb", name: "Caleb", x: 44, y: 28, dir: "down", look: { skin: 0, hair: 3, shirtC: "#3d7be0" } },
+    { id: "josh", name: "Josh", x: 44, y: 31, dir: "up", look: { skin: 0, hair: 3, shirtC: "#3cb371" } },
+    { id: "tobias", name: "Tobias the Clockmaker", x: 31, y: 9, dir: "down", look: { skin: 0, hair: 4, beard: true, glasses: true, shirtC: "#7a4fb0", pants: "#3a3a4a" } },
+    { id: "traveler", name: "Jonah the Traveler", x: 52, y: 22, dir: "down", look: { skin: 3, hair: 2, shirtC: "#20b2aa", pants: "#5a4a3a", lying: true } },
+    { id: "hosea", name: "Hosea the Innkeeper", x: 36, y: 35, dir: "down", look: { skin: 2, hair: 2, hairStyle: 2, beard: true, beardC: "#2a2222", shirtC: "#9a6a3a", apron: true } },
+    { id: "mae", name: "Mae the Baker", x: 24, y: 35, dir: "down", look: { skin: 3, hair: 2, hairStyle: 3, shirtC: "#f5f5f5", apron: true, hat: "chef", dress: true } },
+    { id: "silas", name: "Silas the Shopkeeper", x: 42, y: 35, dir: "down", look: { skin: 1, hair: 0, shirtC: "#f2a93b", hat: "tophat" } },
+    { id: "ezra", name: "Ezra the Builder", x: 21, y: 21, dir: "down", look: { skin: 2, hair: 0, shirtC: "#3d6fd0", pants: "#2c3e70", hat: "hardhat" } },
+    { id: "lena", name: "Lena the Librarian", x: 39, y: 10, dir: "down", look: { skin: 3, hair: 2, hairStyle: 1, glasses: true, shirtC: "#9b59d0", dress: true } },
+    { id: "barnaby", name: "Mr. Barnaby", x: 6, y: 28, dir: "down", look: { skin: 0, hair: 5, beard: true, shirtC: "#8a6a4a", pants: "#4a3a2a" } },
+    { id: "hannah", name: "Hannah the Lamplighter", x: 11, y: 9, dir: "down", look: { skin: 1, hair: 1, hairStyle: 1, shirtC: "#2c3e70", dress: true } }
+  ];
+  var NPC_BY_ID = {};
+  for (var _n = 0; _n < NPCS.length; _n++) NPC_BY_ID[NPCS[_n].id] = NPCS[_n];
+  var creatures = [];
+  function spawnCreatures() {
+    creatures = [];
+    var pen = POI.pen;
+    var nSheep = flag("sheepFound") ? 7 : 6;
+    for (var i = 0; i < nSheep; i++) creatures.push(makeCreature("sheep", randInt(pen.x0, pen.x1), randInt(pen.y0, pen.y1), { x0: pen.x0, y0: pen.y0, x1: pen.x1, y1: pen.y1 }));
+    for (var j = 0; j < 3; j++) creatures.push(makeCreature("chicken", randInt(41, 43), randInt(15, 19), { x0: 41, y0: 15, x1: 43, y1: 19 }));
+    creatures.push(makeCreature("cat", 41, 10, { x0: 40, y0: 10, x1: 43, y1: 12 }));
+    if (!flag("sheepFound")) {
+      var lost = makeCreature("sheep", POI.lostSheep.x, POI.lostSheep.y, null);
+      lost.lost = true;
+      lost.id = "lostSheep";
+      if (flag("sheepFollowing")) {
+        lost.x = S.px;
+        lost.y = S.py + 1;
+        lost.following = true;
+      }
+      creatures.push(lost);
+    }
+  }
+  function makeCreature(kind, x, y, bounds) {
+    return { kind, x, y, fx: x * TILE, fy: y * TILE, tx: x, ty: y, dir: "left", bounds, timer: Math.random() * 3, moving: false, frame: 0 };
+  }
+  var GEMS = [
+    { x: 3, y: 3, fact: "Snowflakes almost always have six sides. God made each one special!" },
+    { x: 15, y: 17, fact: "Owls can turn their heads much farther around than people can." },
+    { x: 4, y: 14, fact: "A sunflower can grow taller than a grown-up!" },
+    { x: 13, y: 33, fact: "Ducks have waterproof feathers, so they stay dry while they swim." },
+    { x: 2, y: 33, fact: "Frogs can drink water through their skin." },
+    { x: 56, y: 3, fact: "Honeybees dance to tell their friends where flowers are." },
+    { x: 56, y: 40, fact: "The sun is a star! It is the closest star to Earth." },
+    { x: 50, y: 19, fact: "A group of sheep is called a flock." },
+    { x: 34, y: 2, fact: "Hummingbirds can fly backwards!" },
+    { x: 21, y: 41, fact: "Some trees can live for thousands of years." },
+    { x: 57, y: 33, fact: "Butterflies taste with their feet." },
+    { x: 24, y: 9, fact: "Rainbows happen when sunlight shines through raindrops." }
+  ];
+  function npcAt(x, y) {
+    for (var i = 0; i < NPCS.length; i++) if (NPCS[i].x === x && NPCS[i].y === y && !NPCS[i].hidden) return NPCS[i];
+    return null;
+  }
+  function walkable(x, y) {
+    if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return false;
+    if (SOLID[tget(x, y)]) return false;
+    if (npcAt(x, y)) return false;
+    return true;
+  }
+  function findPath(sx, sy, gx, gy) {
+    var goals = {};
+    if (walkable(gx, gy)) goals[gy * MAP_W + gx] = true;
+    else {
+      var nb = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+      for (var k = 0; k < 4; k++) {
+        var nx = gx + nb[k][0], ny = gy + nb[k][1];
+        if (walkable(nx, ny) || nx === sx && ny === sy) goals[ny * MAP_W + nx] = true;
+      }
+    }
+    var start = sy * MAP_W + sx;
+    if (goals[start]) return [];
+    var prev = new Int32Array(MAP_W * MAP_H);
+    for (var i = 0; i < prev.length; i++) prev[i] = -2;
+    prev[start] = -1;
+    var q = [start], qi = 0, found = -1;
+    while (qi < q.length) {
+      var cur = q[qi++];
+      if (goals[cur]) {
+        found = cur;
+        break;
+      }
+      var cx = cur % MAP_W, cy = (cur - cx) / MAP_W;
+      var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+      for (var d = 0; d < 4; d++) {
+        var ax = cx + dirs[d][0], ay = cy + dirs[d][1];
+        if (!walkable(ax, ay)) continue;
+        var ai = ay * MAP_W + ax;
+        if (prev[ai] !== -2) continue;
+        prev[ai] = cur;
+        q.push(ai);
+      }
+    }
+    if (found < 0) return null;
+    var path = [];
+    for (var n = found; n !== start; n = prev[n]) path.push({ x: n % MAP_W, y: Math.floor(n / MAP_W) });
+    path.reverse();
+    return path;
+  }
+  var PRAISE = ["Great job!", "You got it!", "Awesome!", "Super!", "Way to go!", "Brilliant!", "Excellent!", "Wonderful!", "Nice thinking!"];
+  var RETRY = ["Almost! Try again.", "Good try! Look again.", "Not quite. You can do it!", "Oops! Give it another try."];
+  function numMC(skill, q, ans, o) {
+    o = o || {};
+    var fmt = o.fmt || String;
+    var pool = (o.extra || []).concat(shuffle([ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans + 5, ans - 5]));
+    var set = [ans];
+    for (var i = 0; i < pool.length && set.length < 4; i++) {
+      var v = pool[i];
+      if (v >= (o.min || 0) && set.indexOf(v) < 0 && (o.max == null || v <= o.max)) set.push(v);
+    }
+    return { skill, q, say: o.say || q, visual: o.visual || null, choices: shuffle(set.map(fmt)), answer: fmt(ans), hint: o.hint || "" };
+  }
+  function wordMC(skill, q, ans, wrongs, o) {
+    o = o || {};
+    var set = [ans].concat(wrongs.slice(0, 3));
+    return { skill, q, say: o.say || q, visual: o.visual || null, choices: shuffle(set), answer: ans, hint: o.hint || "", html: o.html };
+  }
+  function rr(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+  function drawApple(c, x, y, s) {
+    c.fillStyle = "#e8383c";
+    c.beginPath();
+    c.arc(x, y, s, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "rgba(255,255,255,0.5)";
+    c.beginPath();
+    c.arc(x - s * 0.35, y - s * 0.35, s * 0.25, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#6b4526";
+    c.fillRect(x - 1, y - s - 3, 2, 4);
+    c.fillStyle = "#3cb043";
+    c.beginPath();
+    c.ellipse(x + 4, y - s - 1, 4, 2, -0.4, 0, Math.PI * 2);
+    c.fill();
+  }
+  function visGroups(groups, per, kind) {
+    return function(c, w, h) {
+      var cols = Math.min(groups, groups > 4 ? Math.ceil(groups / 2) : groups), rows = Math.ceil(groups / cols);
+      var gw = (w - 10) / cols, gh = (h - 10) / rows;
+      for (var g = 0; g < groups; g++) {
+        var gx = 5 + g % cols * gw, gy = 5 + Math.floor(g / cols) * gh;
+        c.fillStyle = "rgba(255,255,255,0.65)";
+        rr(c, gx + 3, gy + 3, gw - 6, gh - 6, 10);
+        c.fill();
+        c.strokeStyle = "#d9c9a3";
+        c.lineWidth = 2;
+        c.stroke();
+        var ic = Math.ceil(Math.sqrt(per)), ir = Math.ceil(per / ic);
+        var cs = Math.min((gw - 14) / ic, (gh - 14) / ir);
+        for (var i = 0; i < per; i++) {
+          var ix = gx + 7 + i % ic * cs + cs / 2 + (gw - 14 - ic * cs) / 2, iy = gy + 7 + Math.floor(i / ic) * cs + cs / 2 + (gh - 14 - ir * cs) / 2;
+          if (kind === "sheep") {
+            noSmooth(c);
+            var sz = Math.max(12, Math.floor(cs * 1.05));
+            c.drawImage(sheepSprite(i % 2 ? "left" : "right", 0), ix - sz / 2, iy - sz / 2, sz, sz);
+          } else if (kind === "apple") drawApple(c, ix, iy + 2, Math.max(4, cs * 0.32));
+          else {
+            c.fillStyle = "#4f7fd0";
+            c.beginPath();
+            c.arc(ix, iy, Math.max(3, cs * 0.3), 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+      }
+    };
+  }
+  function visShare(total, people) {
+    return function(c, w, h) {
+      var per = Math.ceil(total / Math.ceil(total / 12));
+      var rows = Math.ceil(total / 12), cols = Math.min(12, total);
+      var s = Math.min((w - 20) / cols, h * 0.55 / rows);
+      for (var i = 0; i < total; i++) drawApple(c, 10 + i % cols * s + s / 2, 10 + Math.floor(i / cols) * s + s / 2 + 3, s * 0.33);
+      var py = h - 32;
+      for (var p = 0; p < people; p++) {
+        var px = w / 2 + (p - (people - 1) / 2) * 60;
+        noSmooth(c);
+        c.drawImage(personSprite({ skin: p % 4, hair: p * 2 % 6, shirt: (p * 3 + 1) % 8 }, "down", 0), px - 20, py - 26, 40, 45);
+        c.fillStyle = "rgba(0,0,0,0.06)";
+        rr(c, px - 22, py + 22, 44, 8, 4);
+        c.fill();
+      }
+      void per;
+    };
+  }
+  function visClock(hh, mm) {
+    return function(c, w, h) {
+      var cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 6;
+      c.fillStyle = "#8a5a2c";
+      c.beginPath();
+      c.arc(cx, cy, r + 4, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#fffdf5";
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#333";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.font = "bold " + Math.round(r * 0.22) + "px sans-serif";
+      for (var i = 1; i <= 12; i++) {
+        var a = i * Math.PI / 6 - Math.PI / 2;
+        c.fillText(String(i), cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78);
+      }
+      for (var t = 0; t < 60; t++) {
+        var b = t * Math.PI / 30 - Math.PI / 2, l = t % 5 ? 0.04 : 0.08;
+        c.strokeStyle = "#999";
+        c.lineWidth = t % 5 ? 1 : 2;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(b) * r * (0.96 - l), cy + Math.sin(b) * r * (0.96 - l));
+        c.lineTo(cx + Math.cos(b) * r * 0.96, cy + Math.sin(b) * r * 0.96);
+        c.stroke();
+      }
+      var ha = (hh % 12 + mm / 60) * Math.PI / 6 - Math.PI / 2, ma = mm * Math.PI / 30 - Math.PI / 2;
+      c.lineCap = "round";
+      c.strokeStyle = "#2c3e70";
+      c.lineWidth = Math.max(5, r * 0.08);
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.lineTo(cx + Math.cos(ha) * r * 0.48, cy + Math.sin(ha) * r * 0.48);
+      c.stroke();
+      c.strokeStyle = "#e04848";
+      c.lineWidth = Math.max(3, r * 0.05);
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.lineTo(cx + Math.cos(ma) * r * 0.74, cy + Math.sin(ma) * r * 0.74);
+      c.stroke();
+      c.fillStyle = "#333";
+      c.beginPath();
+      c.arc(cx, cy, 5, 0, Math.PI * 2);
+      c.fill();
+    };
+  }
+  var COIN = {
+    Q: { v: 25, r: 24, col: "#c9ced6", edge: "#8e949e", name: "quarter" },
+    D: { v: 10, r: 16, col: "#d6dae0", edge: "#9aa0a8", name: "dime" },
+    N: { v: 5, r: 20, col: "#b8bcc4", edge: "#7e848c", name: "nickel" },
+    P: { v: 1, r: 18, col: "#d08a4a", edge: "#9a5a2a", name: "penny" },
+    B: { v: 100, r: 0, col: "#8fcf8a", edge: "#4f8a4a", name: "dollar" }
+  };
+  function visCoins(list, showValue) {
+    return function(c, w, h) {
+      var total = 0, i;
+      for (i = 0; i < list.length; i++) total += list[i] === "B" ? 76 : COIN[list[i]].r * 2 + 8;
+      var scale = Math.min(1.25, (w - 10) / Math.max(total, 1));
+      var x = (w - total * scale) / 2, cy = h / 2;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      for (i = 0; i < list.length; i++) {
+        var k = COIN[list[i]];
+        if (list[i] === "B") {
+          c.fillStyle = k.col;
+          rr(c, x, cy - 22 * scale, 68 * scale, 44 * scale, 4);
+          c.fill();
+          c.strokeStyle = k.edge;
+          c.lineWidth = 2;
+          c.stroke();
+          c.fillStyle = "#2f5a2b";
+          c.font = "bold " + Math.round(18 * scale) + "px sans-serif";
+          c.fillText("$1", x + 34 * scale, cy);
+          x += 76 * scale;
+          continue;
+        }
+        var r = k.r * scale, ccx = x + r + 4 * scale;
+        c.fillStyle = k.edge;
+        c.beginPath();
+        c.arc(ccx, cy, r, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = k.col;
+        c.beginPath();
+        c.arc(ccx, cy, r - 2.5, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "rgba(255,255,255,0.45)";
+        c.beginPath();
+        c.arc(ccx - r * 0.3, cy - r * 0.3, r * 0.3, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#333";
+        c.font = "bold " + Math.round(Math.max(9, r * 0.62)) + "px sans-serif";
+        c.fillText(showValue ? k.v + "\xA2" : k.name.charAt(0).toUpperCase(), ccx, cy + 1);
+        x += (k.r * 2 + 8) * scale;
+      }
+    };
+  }
+  function visFraction(n, k, shape) {
+    return function(c, w, h) {
+      var i;
+      if (shape === "pie") {
+        var cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 8;
+        for (i = 0; i < n; i++) {
+          c.fillStyle = i < k ? "#ff9b2f" : "#fff7e6";
+          c.beginPath();
+          c.moveTo(cx, cy);
+          c.arc(cx, cy, r, -Math.PI / 2 + i * 2 * Math.PI / n, -Math.PI / 2 + (i + 1) * 2 * Math.PI / n);
+          c.closePath();
+          c.fill();
+          c.strokeStyle = "#7a4d26";
+          c.lineWidth = 3;
+          c.stroke();
+        }
+      } else {
+        var bw = Math.min(w - 20, 320), bh = 56, bx = (w - bw) / 2, by = (h - bh) / 2;
+        for (i = 0; i < n; i++) {
+          c.fillStyle = i < k ? "#8e5bd6" : "#f3ecff";
+          c.fillRect(bx + i * bw / n, by, bw / n, bh);
+          c.strokeStyle = "#4a2a80";
+          c.lineWidth = 3;
+          c.strokeRect(bx + i * bw / n, by, bw / n, bh);
+        }
+      }
+    };
+  }
+  function visBlocks(hu, te, on) {
+    return function(c, w, h) {
+      var u = Math.min(9, (h - 20) / 10), x = 10, y = 10, i, j;
+      function cube(px, py) {
+        c.fillStyle = "#4fae46";
+        c.fillRect(px, py, u - 1, u - 1);
+        c.fillStyle = "rgba(255,255,255,0.35)";
+        c.fillRect(px, py, u - 1, 2);
+      }
+      var totalW = hu * (u * 10 + 10) + te * (u + 6) + Math.ceil(on / 5) * (u + 4);
+      x = Math.max(8, (w - totalW) / 2);
+      for (i = 0; i < hu; i++) {
+        c.fillStyle = "#2f7a2e";
+        c.fillRect(x - 1, y - 1, u * 10 + 1, u * 10 + 1);
+        for (j = 0; j < 100; j++) cube(x + j % 10 * u, y + Math.floor(j / 10) * u);
+        x += u * 10 + 10;
+      }
+      for (i = 0; i < te; i++) {
+        c.fillStyle = "#2f7a2e";
+        c.fillRect(x - 1, y - 1, u + 1, u * 10 + 1);
+        for (j = 0; j < 10; j++) cube(x, y + j * u);
+        x += u + 6;
+      }
+      for (i = 0; i < on; i++) cube(x + Math.floor(i / 5) * (u + 4), y + u * 10 - (i % 5 + 1) * (u + 3));
+    };
+  }
+  var GEN = {};
+  GEN.add = function(g) {
+    var a, b;
+    if (g <= 1) {
+      a = randInt(3, 12);
+      b = randInt(2, 20 - a);
+    } else if (g === 2) {
+      a = randInt(12, 68);
+      b = randInt(5, Math.min(31, 99 - a));
+    } else {
+      a = randInt(105, 589);
+      b = randInt(26, 399);
+    }
+    return numMC("add", a + " + " + b + " = ?", a + b, { hint: "Add the ones first, then the tens." + (g > 2 ? " Then the hundreds!" : "") });
+  };
+  GEN.sub = function(g) {
+    var a, b;
+    if (g <= 1) {
+      a = randInt(8, 20);
+      b = randInt(1, a - 2);
+    } else if (g === 2) {
+      a = randInt(25, 99);
+      b = randInt(4, a - 8);
+      if (b > 50) b = randInt(4, 40);
+    } else {
+      a = randInt(200, 950);
+      b = randInt(30, a - 50);
+    }
+    return numMC("sub", a + " \u2212 " + b + " = ?", a - b, { hint: "Start with the ones. If you need more, trade a ten for 10 ones!" });
+  };
+  GEN.mult = function(g) {
+    var a, b;
+    if (g <= 2) {
+      a = pick([2, 5, 10, 2, 5, 3]);
+      b = randInt(1, 6);
+    } else {
+      a = randInt(2, 9);
+      b = randInt(2, 10);
+    }
+    var vis = a * b <= 30 ? visGroups(b, a, "dot") : null;
+    return numMC("mult", a + " \xD7 " + b + " = ?", a * b, { visual: vis, hint: b + " groups of " + a + ". Try skip counting by " + a + "!", extra: [a + b, a * (b + 1), a * (b - 1)] });
+  };
+  GEN.div = function(g) {
+    var n = g <= 2 ? randInt(2, 5) : randInt(2, 9), k = g <= 2 ? randInt(1, 5) : randInt(2, 10);
+    return numMC("div", n * k + " \xF7 " + n + " = ?", k, { min: 1, hint: "How many groups of " + n + " make " + n * k + "?", visual: g <= 2 ? visGroups(n, k, "dot") : null });
+  };
+  GEN.count = function(g) {
+    var per, groups;
+    if (g <= 2) {
+      per = pick([2, 5, 5, 10]);
+      groups = per === 10 ? randInt(2, 3) : per === 5 ? randInt(2, 6) : randInt(3, 8);
+    } else {
+      per = pick([3, 4, 5, 6]);
+      groups = randInt(2, 5);
+    }
+    return numMC("count", "Count by " + per + "s! How many sheep are there?", per * groups, { visual: visGroups(groups, per, "sheep"), hint: "There are " + groups + " groups. Count: " + per + ", " + per * 2 + ", ...", extra: [per * groups + per, per * groups - per] });
+  };
+  GEN.skip = function(g) {
+    var by = g <= 2 ? pick([2, 5, 10]) : pick([3, 4, 25, 100, 50]);
+    var start = by * randInt(0, g <= 2 ? 5 : 4);
+    var seq = [start, start + by, start + by * 2, start + by * 3];
+    return numMC("skip", 'What comes next?<br><span class="seq">' + seq.join(", ") + ", ___</span>", start + by * 4, { say: "What comes next? " + seq.join(", "), hint: "Each number goes up by " + by + ".", extra: [start + by * 4 + 1, start + by * 5, start + by * 3 + 1] });
+  };
+  GEN.place = function(g) {
+    var hu, te, on, n, t = rand(3);
+    if (g <= 2) {
+      hu = randInt(0, 3);
+      te = randInt(1, 9);
+      on = randInt(0, 9);
+      n = hu * 100 + te * 10 + on;
+      if (t === 0) return numMC("place", "What number do the blocks show?", n, { visual: visBlocks(hu, te, on), hint: "Big squares are hundreds, long bars are tens, little cubes are ones.", extra: [te * 100 + hu * 10 + on, n + 10, n - 1] });
+      if (t === 1) {
+        var m = randInt(21, 98);
+        return numMC("place", "How many <b>tens</b> are in " + m + "?", Math.floor(m / 10), { say: "How many tens are in " + m + "?", hint: "The tens digit is on the left of the ones digit.", extra: [m % 10, Math.floor(m / 10) + 1] });
+      }
+      return numMC("place", "Ezra needs a plank that is <b>" + hu + "</b> hundreds, <b>" + te + "</b> tens, and <b>" + on + "</b> ones long. Which plank?", n, { say: "A plank that is " + hu + " hundreds, " + te + " tens, and " + on + " ones. Which plank?", hint: "Write the hundreds, then tens, then ones.", extra: [on * 100 + te * 10 + hu, hu * 100 + on * 10 + te, n + 100].filter(function(v) {
+        return v !== n;
+      }) });
+    }
+    hu = randInt(1, 9);
+    te = rand(10);
+    on = rand(10);
+    n = hu * 100 + te * 10 + on;
+    if (t === 0) {
+      var digs = [[hu, 100], [te, 10], [on, 1]].filter(function(d) {
+        return d[0] > 0;
+      });
+      var dd = pick(digs);
+      return numMC("place", "In <b>" + n + "</b>, what is the value of the <b>" + dd[0] + "</b>?", dd[0] * dd[1], { say: "In " + n + ", what is the value of the " + dd[0] + "?", extra: [dd[0], dd[0] * 10, dd[0] * 100, dd[0] * 1e3].filter(function(v) {
+        return v !== dd[0] * dd[1];
+      }), hint: "Is it in the hundreds, tens, or ones place?" });
+    }
+    if (t === 1) return numMC("place", "Which number is <b>" + hu * 100 + " + " + te * 10 + " + " + on + "</b>?", n, { say: "Which number is " + hu * 100 + " plus " + te * 10 + " plus " + on + "?", extra: [hu * 100 + on * 10 + te, hu * 10 + te * 100 + on, n + 100].filter(function(v) {
+      return v !== n;
+    }), hint: "Hundreds first, then tens, then ones." });
+    return numMC("place", "Ezra needs a plank that is <b>" + hu + "</b> hundreds, <b>" + te + "</b> tens, and <b>" + on + "</b> ones long. Which plank?", n, { say: "A plank that is " + hu + " hundreds, " + te + " tens, and " + on + " ones. Which plank?", hint: "If there are 0 tens, put a 0 in the tens place!", extra: [hu * 100 + on * 10 + te, on * 100 + te * 10 + hu, hu * 10 + on].filter(function(v) {
+      return v !== n;
+    }) });
+  };
+  GEN.compare = function(g) {
+    var a = g <= 2 ? randInt(10, 99) : randInt(100, 999), b = Math.random() < 0.12 ? a : g <= 2 ? randInt(10, 99) : randInt(100, 999);
+    var ans = a > b ? ">" : a < b ? "<" : "=";
+    return wordMC("compare", a + " &nbsp;___&nbsp; " + b, ans, [">", "<", "="].filter(function(s) {
+      return s !== ans;
+    }), { say: "Which sign goes between " + a + " and " + b + "? Greater than, less than, or equal?", hint: "The open mouth of the sign eats the bigger number!" });
+  };
+  function fmtTime(h, m) {
+    return h + ":" + (m < 10 ? "0" : "") + m;
+  }
+  GEN.time = function(g) {
+    var h = randInt(1, 12), m = g <= 1 ? pick([0, 30]) : pick([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+    if (g >= 3 && Math.random() < 0.45) {
+      var add = pick([10, 15, 20, 30, 45]);
+      var tot = h * 60 + m + add, h2v = Math.floor(tot / 60), m2 = tot % 60;
+      if (h2v > 12) h2v -= 12;
+      var ans2 = fmtTime(h2v, m2);
+      var w2 = [fmtTime(h, (m + add) % 60), fmtTime(h2v, (m2 + 5) % 60), fmtTime(h2v === 12 ? 1 : h2v + 1, m2)].filter(function(v) {
+        return v !== ans2;
+      });
+      return wordMC("time", "The clock shows the time now.<br>What time will it be in <b>" + add + " minutes</b>?", ans2, w2, { visual: visClock(h, m), say: "What time will it be in " + add + " minutes?", hint: "Count forward by 5s on the clock: 5, 10, 15..." });
+    }
+    var ans = fmtTime(h, m);
+    var wrong = [], cand = [fmtTime(h === 12 ? 1 : h + 1, m), fmtTime(h, (m + 5) % 60), fmtTime(h, (m + 55) % 60), fmtTime(m === 0 ? 12 : m / 5 === 0 ? 12 : m / 5, h * 5 % 60), fmtTime(h === 1 ? 12 : h - 1, m)];
+    for (var i = 0; i < cand.length && wrong.length < 3; i++) if (cand[i] !== ans && wrong.indexOf(cand[i]) < 0) wrong.push(cand[i]);
+    return wordMC("time", "What time is it?", ans, wrong, { visual: visClock(h, m), hint: "The short hand is the hour. The long red hand counts minutes by 5s." });
+  };
+  function fmtMoney(c) {
+    return c >= 100 ? "$" + Math.floor(c / 100) + "." + (c % 100 < 10 ? "0" : "") + c % 100 : c + "\xA2";
+  }
+  GEN.money = function(g) {
+    var list = [], total = 0, i;
+    if (g >= 3 && Math.random() < 0.4) {
+      var have = pick([50, 75, 100]), cost = randInt(2, have / 5 - 2) * 5;
+      return numMC("money", "You have <b>" + fmtMoney(have) + "</b>. A loaf of bread costs <b>" + cost + "\xA2</b>.<br>How much money is left?", have - cost, { fmt: fmtMoney, say: "You have " + have + " cents. Bread costs " + cost + " cents. How much is left?", hint: "Take away: " + have + " \u2212 " + cost + ".", extra: [have - cost + 5, have - cost - 5, have - cost + 10] });
+    }
+    var nq = g <= 1 ? 0 : randInt(0, 3), nd = randInt(0, 3), nn = randInt(0, 2), np = randInt(0, 4), nb = g >= 3 && Math.random() < 0.5 ? 1 : 0;
+    if (nq + nd + nn + np < 2) {
+      nd += 1;
+      np += 2;
+    }
+    for (i = 0; i < nb; i++) list.push("B");
+    for (i = 0; i < nq; i++) list.push("Q");
+    for (i = 0; i < nd; i++) list.push("D");
+    for (i = 0; i < nn; i++) list.push("N");
+    for (i = 0; i < np; i++) list.push("P");
+    for (i = 0; i < list.length; i++) total += COIN[list[i]].v;
+    return numMC("money", "How much money is this?", total, { fmt: fmtMoney, visual: visCoins(list, g <= 2), hint: "Start with the biggest coins. Quarter 25\xA2, dime 10\xA2, nickel 5\xA2, penny 1\xA2.", extra: [total + 5, total - 5, total + 10, total + 1] });
+  };
+  var FRAC_NAMES = { 2: ["half", "halves"], 3: ["third", "thirds"], 4: ["fourth", "fourths"], 6: ["sixth", "sixths"], 8: ["eighth", "eighths"] };
+  var NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  function fracHTML(k, n) {
+    return '<span class="fr"><b>' + k + "</b><i>" + n + "</i></span>";
+  }
+  GEN.frac = function(g) {
+    var n = g <= 2 ? pick([2, 3, 4]) : pick([2, 3, 4, 6, 8]), k = randInt(1, n - 1), shape = pick(["pie", "bar"]);
+    var ans = k + "/" + n, opts = [n - k + "/" + n, k + "/" + (n + 1), k + 1 + "/" + n, k + "/" + (n === 2 ? 4 : n - 1), (k > 1 ? k - 1 : k + 2) + "/" + n];
+    var wrong = [];
+    for (var i = 0; i < opts.length && wrong.length < 3; i++) if (opts[i] !== ans && wrong.indexOf(opts[i]) < 0 && opts[i].split("/")[0] !== "0" && +opts[i].split("/")[0] <= +opts[i].split("/")[1]) wrong.push(opts[i]);
+    if (wrong.length < 3) wrong.push(k + "/" + n * 2);
+    var q = wordMC("frac", "What fraction is colored in?", ans, wrong, { visual: visFraction(n, k, shape), hint: "Count all the parts (bottom number). Count the colored parts (top number)." });
+    q.isFrac = true;
+    return q;
+  };
+  var RHYMES = [
+    ["sing", "king", "ring", "wing", "spring", "thing"],
+    ["day", "play", "say", "way", "stay", "pray", "gray"],
+    ["light", "night", "bright", "kite", "right"],
+    ["joy", "boy", "toy", "enjoy"],
+    ["song", "long", "strong", "along"],
+    ["heart", "start", "part", "art", "smart"],
+    ["sun", "fun", "run", "bun"],
+    ["tree", "bee", "see", "free", "me", "three"],
+    ["love", "above", "dove", "glove"],
+    ["cat", "hat", "bat", "mat"],
+    ["glad", "dad", "had", "add"],
+    ["star", "car", "far", "jar"],
+    ["cake", "bake", "lake", "make", "wake"],
+    ["bell", "well", "tell", "shell"]
+  ];
+  GEN.rhyme = function() {
+    var fam = pick(RHYMES), two = shuffle(fam.slice()).slice(0, 2);
+    var others = shuffle(RHYMES.filter(function(f) {
+      return f !== fam;
+    })).slice(0, 3).map(function(f) {
+      return pick(f);
+    });
+    return wordMC("rhyme", 'Which word rhymes with<br><span class="big">' + two[0].toUpperCase() + "</span>?", two[1], others, { say: "Which word rhymes with " + two[0] + "?", hint: "Say them out loud! Rhyming words sound the same at the end, like " + fam[0] + " and " + fam[1] + "." });
+  };
+  var OPPOSITES = [["big", "small"], ["happy", "sad"], ["fast", "slow"], ["loud", "quiet"], ["hot", "cold"], ["up", "down"], ["kind", "mean"], ["open", "closed"], ["early", "late"], ["full", "empty"], ["brave", "scared"], ["give", "take"], ["gentle", "rough"], ["day", "night"], ["first", "last"], ["wet", "dry"], ["soft", "hard"], ["push", "pull"], ["young", "old"], ["win", "lose"]];
+  var SYNONYMS = [["happy", "glad"], ["big", "large"], ["small", "tiny"], ["fast", "quick"], ["kind", "nice"], ["start", "begin"], ["shout", "yell"], ["gift", "present"], ["smart", "clever"], ["jump", "leap"], ["close", "shut"], ["angry", "mad"], ["scared", "afraid"], ["sleepy", "tired"], ["pretty", "lovely"]];
+  GEN.opposite = function() {
+    var p = pick(OPPOSITES), flip = Math.random() < 0.5, w = flip ? p[1] : p[0], a = flip ? p[0] : p[1];
+    var others = shuffle(OPPOSITES.filter(function(x) {
+      return x !== p;
+    })).slice(0, 3).map(function(x) {
+      return pick(x);
+    });
+    return wordMC("words", 'What is the <b>opposite</b> of<br><span class="big">' + w.toUpperCase() + "</span>?", a, others, { say: "What is the opposite of " + w + "?", hint: "Opposites are as different as can be, like up and down." });
+  };
+  GEN.synonym = function() {
+    var p = pick(SYNONYMS), flip = Math.random() < 0.5, w = flip ? p[1] : p[0], a = flip ? p[0] : p[1];
+    var others = shuffle(SYNONYMS.filter(function(x) {
+      return x !== p;
+    })).slice(0, 3).map(function(x) {
+      return pick(x);
+    });
+    return wordMC("words", 'Which word means the <b>same</b> as<br><span class="big">' + w.toUpperCase() + "</span>?", a, others, { say: "Which word means the same as " + w + "?", hint: "Find a word you could use instead." });
+  };
+  GEN.words = function(g) {
+    return Math.random() < 0.5 ? GEN.opposite(g) : GEN.synonym(g);
+  };
+  GEN.share = function(g) {
+    var people = g <= 2 ? pick([2, 2, 3, 4]) : pick([2, 3, 4, 5]), each = g <= 2 ? randInt(2, 5) : randInt(3, 8), total = people * each;
+    var who = people === 2 ? "Caleb and Josh" : people === 3 ? "Caleb, Josh, and Benny" : people + " friends";
+    return numMC("share", "There are <b>" + total + "</b> apples. " + who + " share them fairly.<br>How many apples does each one get?", each, { min: 1, visual: g <= 2 || total <= 24 ? visShare(total, people) : null, hint: "Give one apple to each person, again and again, until they are all gone.", extra: [each + 1, each - 1, total - people] });
+  };
+  GEN.wordprob = function(g) {
+    var t = rand(4), a, b;
+    if (t === 0) {
+      a = g <= 2 ? randInt(20, 60) : randInt(120, 480);
+      b = g <= 2 ? randInt(5, a - 8) : randInt(30, 110);
+      return numMC("wordprob", "Silas had <b>" + a + "</b> candles. He sold <b>" + b + "</b>. How many candles are left?", a - b, { hint: "Sold means take away: " + a + " \u2212 " + b });
+    }
+    if (t === 1) {
+      a = g <= 2 ? randInt(12, 45) : randInt(110, 360);
+      b = g <= 2 ? randInt(6, 40) : randInt(45, 240);
+      return numMC("wordprob", "Silas has <b>" + a + "</b> red ribbons and <b>" + b + "</b> blue ribbons. How many ribbons in all?", a + b, { hint: "In all means add: " + a + " + " + b });
+    }
+    if (t === 2) {
+      a = g <= 2 ? pick([2, 5, 10]) : randInt(3, 9);
+      b = g <= 2 ? randInt(2, 6) : randInt(3, 9);
+      return numMC("wordprob", "Each box holds <b>" + a + "</b> jars of honey. Silas fills <b>" + b + "</b> boxes. How many jars?", a * b, { hint: b + " groups of " + a, extra: [a + b], visual: a * b <= 30 ? visGroups(b, a, "dot") : null });
+    }
+    a = g <= 2 ? randInt(10, 40) : randInt(40, 90);
+    b = g <= 2 ? randInt(10, 40) : randInt(30, 99);
+    var more = Math.max(a, b) - Math.min(a, b), bigger = a > b ? "pears" : "plums";
+    if (a === b) a += 3;
+    return numMC("wordprob", "Silas has <b>" + a + "</b> pears and <b>" + b + "</b> plums. How many more " + bigger + " than " + (bigger === "pears" ? "plums" : "pears") + "?", Math.abs(a - b), { hint: "Find the difference: bigger number \u2212 smaller number." });
+  };
+  var STORIES = [
+    {
+      title: "The Little Seed",
+      text: 'Lily planted a tiny seed in a pot. Every day she gave it water and put it in the sun. For a long time, nothing happened. Lily wanted to give up. But she waited. One morning, a little green sprout popped up! Lily smiled. "Good things take time," she said.',
+      qs: [["What did Lily plant?", "a seed", ["a tree", "a flower pot", "a cookie"]], ["What did the seed need to grow?", "water and sun", ["candy and toys", "snow and wind", "nothing at all"]], ["What did Lily learn?", "Good things take time", ["Seeds grow fast", "Plants do not need water", "Giving up is best"]]]
+    },
+    {
+      title: "A New Friend",
+      text: 'Theo was new at school. At lunch he sat alone, and he looked sad. Max saw him. Max picked up his tray and sat next to Theo. "Do you want half of my cookie?" Max asked. Theo smiled a big smile. By the end of lunch, they were laughing together. Now they are best friends.',
+      qs: [["Why was Theo sad?", "He was new and alone", ["He lost his dog", "He was sick", "It was raining"]], ["What did Max share?", "half of his cookie", ["his whole lunch", "his toy car", "his coat"]], ["How did Theo feel at the end?", "happy", ["angry", "sleepy", "scared"]]]
+    },
+    {
+      title: "David the Shepherd Boy",
+      text: "Long ago, a boy named David took care of his father's sheep. He led them to green grass and fresh water. At night he played songs on his harp. When a lion came near, David was brave and kept his sheep safe. He trusted God to help him.",
+      qs: [["What was David's job?", "taking care of sheep", ["baking bread", "building boats", "fixing clocks"]], ["What did David play?", "a harp", ["a drum", "a piano", "a flute"]], ["How did David act when the lion came?", "He was brave", ["He ran away", "He fell asleep", "He laughed"]]]
+    },
+    {
+      title: "The Lamplighter",
+      text: 'In a little town, Hannah lit the lamps every evening. When the sky grew dark, people could still find their way home. One night a boy was lost in the woods. He saw Hannah\'s lamps shining and followed them back to town. "Your light helped me!" he said.',
+      qs: [["When did Hannah light the lamps?", "every evening", ["every morning", "only on Sunday", "at lunch time"]], ["Who was lost?", "a boy", ["a cat", "Hannah", "a horse"]], ["How did the boy get home?", "He followed the lamps", ["He took a bus", "He flew", "He climbed a tree"]]]
+    },
+    {
+      title: "The Kind Neighbor",
+      text: 'Mrs. Rosa\'s garden was full of weeds. She was too tired to pull them. Ava and her brother had an idea. On Saturday they put on gloves and pulled every weed. When Mrs. Rosa saw her garden, she clapped her hands. "Thank you!" she said, and gave them warm muffins.',
+      qs: [["What was wrong with the garden?", "It was full of weeds", ["It had no water", "It was too small", "A dog dug holes"]], ["When did Ava and her brother help?", "on Saturday", ["on Monday", "at night", "in winter"]], ["What did Mrs. Rosa give them?", "warm muffins", ["a puppy", "some money", "new gloves"]]]
+    }
+  ];
+  var SPELL = {
+    2: [["KIND", "Being nice and caring is being ____."], ["HELP", '"Can I ____ you carry that?"'], ["SHARE", "When you give some of your snack to a friend, you ____."], ["SORRY", 'When we make a mistake, we say "I am ____."'], ["SMILE", "A happy face has a big ____."], ["CARE", "To look after someone is to ____ for them."], ["HUG", "A big squeeze that shows love."], ["LOVE", "God is ____. (1 John 4:8)"]],
+    3: [["GENTLE", "Soft and careful, like petting a kitten."], ["FRIEND", "Someone you love to play with."], ["FORGIVE", "To let go of being mad at someone."], ["HONEST", "Always telling the truth."], ["PLEASE", "The polite word when you ask for something."], ["THANKS", "What you say when someone helps you."], ["PATIENT", "Waiting calmly without fussing."], ["CARING", "Showing that you love and help others."]]
+  };
+  var ChallengeUI = {};
+  function praiseWord() {
+    return pick(PRAISE);
+  }
+  function sizeCanvas(cv, cssW, cssH) {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+    cv.style.width = cssW + "px";
+    cv.style.height = cssH + "px";
+    var c = cv.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return c;
+  }
+  function challenge(opts) {
+    return new Promise(function(resolve) {
+      var need = opts.need || 3, correct = 0, firstTries = 0, misses = 0, fixed = opts.questions ? opts.questions.slice() : null;
+      var card = openModal("challenge");
+      card.innerHTML = '<div class="ch-head"><div class="ch-title">' + esc(opts.title || "Challenge") + '</div><div class="ch-dots"></div></div><div class="ch-body"><div class="ch-q"></div><div class="ch-vis"><canvas></canvas></div><div class="ch-answers"></div><div class="ch-feedback"></div></div><div class="ch-foot"><button class="btn small ch-say">\u{1F50A} Read it</button><button class="btn small ch-hint">\u{1F4A1} Hint</button><button class="btn small ghost ch-quit">Later</button></div>';
+      var qEl = card.querySelector(".ch-q"), visWrap = card.querySelector(".ch-vis"), cv = visWrap.querySelector("canvas");
+      var ansEl = card.querySelector(".ch-answers"), fb = card.querySelector(".ch-feedback"), dots = card.querySelector(".ch-dots");
+      var cur = null, firstAttempt = true, locked = false;
+      function drawDots() {
+        var h = "";
+        for (var i = 0; i < need; i++) h += '<span class="' + (i < correct ? "on" : "") + '">' + (i < correct ? "\u2605" : "\u2606") + "</span>";
+        dots.innerHTML = h;
+      }
+      function next() {
+        if (correct >= need) return finish();
+        var lvl = S.grade;
+        if (misses >= 2) lvl = Math.max(1, S.grade - 1);
+        cur = fixed ? fixed.shift() : GEN[opts.skill](lvl);
+        window.__SKQ = cur;
+        firstAttempt = true;
+        locked = false;
+        qEl.innerHTML = cur.q;
+        fb.innerHTML = "";
+        fb.className = "ch-feedback";
+        if (cur.visual) {
+          visWrap.style.display = "block";
+          var w = Math.min(420, (card.clientWidth || 400) - 40), h = Math.round(Math.min(cur.skill === "count" || cur.skill === "share" ? 230 : 190, w * 0.52));
+          var c = sizeCanvas(cv, w, h);
+          c.clearRect(0, 0, w, h);
+          cur.visual(c, w, h);
+        } else visWrap.style.display = "none";
+        ansEl.innerHTML = "";
+        ansEl.className = "ch-answers" + (cur.choices.length === 3 ? " three" : "");
+        cur.choices.forEach(function(ch) {
+          var b = el("button", "btn answer", cur.isFrac ? fracHTML(ch.split("/")[0], ch.split("/")[1]) : esc(ch));
+          onPress(b, function() {
+            choose(b, ch);
+          });
+          ansEl.appendChild(b);
+        });
+        drawDots();
+        Voice.speak(cur.say);
+      }
+      function choose(b, ch) {
+        if (locked || b.disabled) return;
+        if (ch === cur.answer) {
+          locked = true;
+          recordStat(cur.skill, firstAttempt);
+          correct++;
+          if (firstAttempt) {
+            firstTries++;
+            S.stars++;
+            misses = 0;
+          }
+          b.className += " right";
+          Sound.good();
+          var p = praiseWord();
+          fb.innerHTML = p + (firstAttempt ? ' <span class="star">+1 \u2B50</span>' : "");
+          fb.className = "ch-feedback good";
+          Voice.speak(p);
+          drawDots();
+          saveGame();
+          setTimeout(next, 1250);
+        } else {
+          if (firstAttempt) {
+            recordStat(cur.skill, false);
+            misses++;
+          }
+          firstAttempt = false;
+          b.className += " wrong";
+          b.disabled = true;
+          Sound.bad();
+          var r = pick(RETRY);
+          fb.innerHTML = r + (cur.hint ? '<div class="hint">\u{1F4A1} ' + cur.hint + "</div>" : "");
+          fb.className = "ch-feedback bad";
+          Voice.speak(r + " " + (cur.hint || ""));
+        }
+      }
+      function finish() {
+        card.innerHTML = '<div class="ch-done"><div class="burst">\u{1F31F}</div><h2>You did it!</h2><p>' + firstTries + " of " + need + ' right on the first try.</p><p class="stars">+' + firstTries + ' \u2B50</p><button class="btn big ch-ok">Yay!</button></div>';
+        Sound.fanfare();
+        Voice.speak("You did it! " + praiseWord());
+        onPress(card.querySelector(".ch-ok"), function() {
+          closeModal();
+          resolve({ done: true, firstTries, need });
+        });
+      }
+      onPress(card.querySelector(".ch-say"), function() {
+        if (cur) Voice.speak(cur.say, true);
+      });
+      onPress(card.querySelector(".ch-hint"), function() {
+        if (cur && cur.hint) {
+          fb.innerHTML = '<div class="hint">\u{1F4A1} ' + cur.hint + "</div>";
+          fb.className = "ch-feedback";
+          Voice.speak(cur.hint, true);
+        }
+      });
+      onPress(card.querySelector(".ch-quit"), function() {
+        closeModal();
+        Voice.stop();
+        resolve({ done: false });
+      });
+      if (opts.intro) {
+        ansEl.innerHTML = "";
+        qEl.innerHTML = opts.intro;
+        visWrap.style.display = "none";
+        var go = el("button", "btn big", opts.introBtn || "Let's go!");
+        ansEl.appendChild(go);
+        drawDots();
+        Voice.speak(opts.introSay || qEl.textContent);
+        onPress(go, function() {
+          next();
+        });
+      } else next();
+    });
+  }
+  function readingChallenge(who) {
+    var idx = (S.flags.storyIdx || 0) % STORIES.length;
+    S.flags.storyIdx = idx + 1;
+    var st = STORIES[idx];
+    var qs = st.qs.map(function(q) {
+      return wordMC("read", q[0], q[1], q[2].slice(), { say: q[0], hint: "Look back at the story. The answer is in there!" });
+    });
+    var intro = '<div class="story"><h3>\u{1F4D6} ' + esc(st.title) + "</h3><p>" + esc(st.text) + "</p></div>";
+    return challenge({ who, title: "Story Time", questions: qs, need: qs.length, intro, introBtn: "I read it!", introSay: st.title + ". " + st.text }).then(function(r) {
+      if (!r.done) return r;
+      return r;
+    });
+  }
+  function spellChallenge(opts) {
+    return new Promise(function(resolve) {
+      var need = opts.need || 3, done = 0, firstTries = 0;
+      var list = shuffle(SPELL[S.grade >= 3 ? 3 : 2].slice());
+      var card = openModal("challenge");
+      card.innerHTML = '<div class="ch-head"><div class="ch-title">' + esc(opts.title || "Spell It!") + '</div><div class="ch-dots"></div></div><div class="ch-body"><div class="ch-q"></div><div class="sp-slots"></div><div class="sp-tiles"></div><div class="ch-feedback"></div></div><div class="ch-foot"><button class="btn small ch-say">\u{1F50A} Read it</button><button class="btn small sp-clear">\u21BA Clear</button><button class="btn small ghost ch-quit">Later</button></div>';
+      var qEl = card.querySelector(".ch-q"), slots = card.querySelector(".sp-slots"), tiles = card.querySelector(".sp-tiles"), fb = card.querySelector(".ch-feedback"), dots = card.querySelector(".ch-dots");
+      var word, clue, typed, tileEls, first, misses = 0;
+      function drawDots() {
+        var h = "";
+        for (var i = 0; i < need; i++) h += '<span class="' + (i < done ? "on" : "") + '">' + (i < done ? "\u2605" : "\u2606") + "</span>";
+        dots.innerHTML = h;
+      }
+      function next() {
+        if (done >= need) return finish();
+        var item = list[done % list.length];
+        word = item[0];
+        clue = item[1];
+        typed = [];
+        first = true;
+        misses = 0;
+        window.__SKW = word;
+        qEl.innerHTML = '<div class="clue">' + esc(clue) + "</div>";
+        fb.innerHTML = "";
+        fb.className = "ch-feedback";
+        var letters = word.split(""), sh;
+        do {
+          sh = shuffle(letters.slice());
+        } while (sh.join("") === word && word.length > 1);
+        tiles.innerHTML = "";
+        tileEls = [];
+        sh.forEach(function(L) {
+          var t = el("button", "tile", L);
+          onPress(t, function() {
+            if (t.disabled) return;
+            Sound.tap();
+            t.disabled = true;
+            t.className = "tile used";
+            typed.push({ L, t });
+            render();
+            if (typed.length === word.length) check();
+          });
+          tiles.appendChild(t);
+          tileEls.push(t);
+        });
+        render();
+        drawDots();
+        Voice.speak(clue.replace(/_+/g, "blank"));
+      }
+      function render() {
+        var h = "";
+        for (var i = 0; i < word.length; i++) {
+          var hintL = !first && misses >= 2 && i === 0 && !typed[0] ? word[0] : "";
+          h += '<span class="slot' + (typed[i] ? " filled" : "") + '">' + (typed[i] ? typed[i].L : "<em>" + hintL + "</em>") + "</span>";
+        }
+        slots.innerHTML = h;
+      }
+      function clearTyped() {
+        typed.forEach(function(x) {
+          x.t.disabled = false;
+          x.t.className = "tile";
+        });
+        typed = [];
+        render();
+      }
+      function check() {
+        var got = typed.map(function(x) {
+          return x.L;
+        }).join("");
+        if (got === word) {
+          recordStat("spell", first);
+          if (first) {
+            firstTries++;
+            S.stars++;
+          }
+          done++;
+          Sound.good();
+          var p = praiseWord();
+          fb.innerHTML = p + " <b>" + word + "</b>" + (first ? ' <span class="star">+1 \u2B50</span>' : "");
+          fb.className = "ch-feedback good";
+          Voice.speak(p + " " + word.toLowerCase());
+          saveGame();
+          drawDots();
+          setTimeout(next, 1400);
+        } else {
+          if (first) recordStat("spell", false);
+          first = false;
+          misses++;
+          Sound.bad();
+          slots.className = "sp-slots shake";
+          setTimeout(function() {
+            slots.className = "sp-slots";
+          }, 450);
+          fb.innerHTML = pick(RETRY) + '<div class="hint">\u{1F4A1} It starts with <b>' + word[0] + "</b>.</div>";
+          fb.className = "ch-feedback bad";
+          setTimeout(clearTyped, 500);
+        }
+      }
+      function finish() {
+        card.innerHTML = '<div class="ch-done"><div class="burst">\u{1F31F}</div><h2>Super spelling!</h2><p class="stars">+' + firstTries + ' \u2B50</p><button class="btn big ch-ok">Yay!</button></div>';
+        Sound.fanfare();
+        Voice.speak("Super spelling!");
+        onPress(card.querySelector(".ch-ok"), function() {
+          closeModal();
+          resolve({ done: true, firstTries });
+        });
+      }
+      onPress(card.querySelector(".ch-say"), function() {
+        Voice.speak(clue.replace(/_+/g, "blank"), true);
+      });
+      onPress(card.querySelector(".sp-clear"), function() {
+        clearTyped();
+      });
+      onPress(card.querySelector(".ch-quit"), function() {
+        closeModal();
+        Voice.stop();
+        resolve({ done: false });
+      });
+      next();
+    });
+  }
+  function fireflyGame(opts) {
+    return new Promise(function(resolve) {
+      var need = opts.need || 6, caught = 0, oops = 0, firstTries = 0, missThis = false;
+      var card = openModal("challenge firefly");
+      card.innerHTML = '<div class="ch-head"><div class="ch-title">Firefly Catch</div><div class="ch-dots"></div></div><div class="ff-q"></div><div class="ff-wrap"><canvas class="ff"></canvas></div><div class="ch-feedback"></div><div class="ch-foot"><button class="btn small ch-say">\u{1F50A} Read it</button><button class="btn small ghost ch-quit">Later</button></div>';
+      var qEl = card.querySelector(".ff-q"), cv = card.querySelector("canvas"), fb = card.querySelector(".ch-feedback"), dots = card.querySelector(".ch-dots");
+      var W = Math.min(560, (card.clientWidth || 500) - 24), H = Math.round(Math.min(330, Math.max(220, window.innerHeight * 0.42)));
+      var c = sizeCanvas(cv, W, H);
+      var flies = [], q = null, running = true, last = 0, t0 = 0, stars = [];
+      for (var s = 0; s < 40; s++) stars.push([Math.random() * W, Math.random() * H * 0.7, Math.random()]);
+      function makeQ() {
+        var g = S.grade, a, b, ans, txt;
+        if (g <= 2) {
+          if (Math.random() < 0.5) {
+            a = randInt(3, 15);
+            b = randInt(2, 10);
+            ans = a + b;
+            txt = a + " + " + b;
+          } else {
+            a = randInt(8, 20);
+            b = randInt(1, a - 2);
+            ans = a - b;
+            txt = a + " \u2212 " + b;
+          }
+        } else {
+          if (Math.random() < 0.6) {
+            a = randInt(2, 9);
+            b = randInt(2, 9);
+            ans = a * b;
+            txt = a + " \xD7 " + b;
+          } else {
+            b = randInt(2, 9);
+            ans = randInt(2, 9);
+            a = ans * b;
+            txt = a + " \xF7 " + b;
+          }
+        }
+        q = { txt, ans };
+        missThis = false;
+        window.__SKF = { get flies() {
+          return flies;
+        }, get q() {
+          return q;
+        }, cv };
+        qEl.innerHTML = 'Catch the firefly with the answer:<br><span class="big">' + txt + " = ?</span>";
+        Voice.speak("Catch " + txt);
+        flies = [];
+        var vals = [ans];
+        while (vals.length < 5) {
+          var v = ans + randInt(-6, 6);
+          if (v >= 0 && vals.indexOf(v) < 0) vals.push(v);
+        }
+        vals = shuffle(vals);
+        for (var i = 0; i < vals.length; i++) flies.push({ v: vals[i], x: 40 + (W - 80) * (i + 0.5) / vals.length, y: 60 + Math.random() * (H - 120), vx: (Math.random() - 0.5) * 50, vy: (Math.random() - 0.5) * 40, ph: Math.random() * 6, gone: 0 });
+      }
+      function drawDots() {
+        dots.innerHTML = '<span class="on">\u2728 ' + caught + " / " + need + "</span>";
+      }
+      function frame(ts) {
+        if (!running) return;
+        if (!last) last = ts;
+        var dt = Math.min(0.05, (ts - last) / 1e3);
+        last = ts;
+        t0 += dt;
+        var grd = c.createLinearGradient(0, 0, 0, H);
+        grd.addColorStop(0, "#0b1640");
+        grd.addColorStop(1, "#1e3a5f");
+        c.fillStyle = grd;
+        c.fillRect(0, 0, W, H);
+        for (var s2 = 0; s2 < stars.length; s2++) {
+          c.fillStyle = "rgba(255,255,255," + (0.3 + 0.5 * Math.abs(Math.sin(t0 + stars[s2][2] * 6))) + ")";
+          c.fillRect(stars[s2][0], stars[s2][1], 2, 2);
+        }
+        c.fillStyle = "#163a2a";
+        c.beginPath();
+        c.moveTo(0, H);
+        for (var x = 0; x <= W; x += 20) c.lineTo(x, H - 26 - Math.sin(x * 0.05) * 8);
+        c.lineTo(W, H);
+        c.fill();
+        for (var i = 0; i < flies.length; i++) {
+          var f = flies[i];
+          f.ph += dt * 3;
+          f.x += (f.vx + Math.sin(f.ph) * 20) * dt;
+          f.y += (f.vy + Math.cos(f.ph * 0.8) * 16) * dt;
+          if (f.x < 30 || f.x > W - 30) f.vx *= -1;
+          if (f.y < 30 || f.y > H - 50) f.vy *= -1;
+          f.x = clamp(f.x, 30, W - 30);
+          f.y = clamp(f.y, 30, H - 50);
+          var glow = 0.6 + 0.4 * Math.sin(f.ph * 2);
+          if (f.gone > 0) {
+            f.gone -= dt;
+            glow *= 0.3;
+          }
+          c.fillStyle = "rgba(255,240,120," + 0.18 * glow + ")";
+          c.beginPath();
+          c.arc(f.x, f.y, 30, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "rgba(255,240,120," + 0.35 * glow + ")";
+          c.beginPath();
+          c.arc(f.x, f.y, 21, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = f.caught ? "#9be15d" : "#fff6b0";
+          c.beginPath();
+          c.arc(f.x, f.y, 16, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#3a2a00";
+          c.font = "bold 17px sans-serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText(String(f.v), f.x, f.y + 1);
+        }
+        requestAnimationFrame(frame);
+      }
+      function tapAt(px, py) {
+        if (!q) return;
+        for (var i = 0; i < flies.length; i++) {
+          var f = flies[i], dx = px - f.x, dy = py - f.y;
+          if (dx * dx + dy * dy < 34 * 34 && f.gone <= 0) {
+            if (f.v === q.ans) {
+              f.caught = true;
+              caught++;
+              recordStat("firefly", !missThis);
+              if (!missThis) {
+                firstTries++;
+                S.stars++;
+              }
+              Sound.good();
+              fb.innerHTML = praiseWord() + (missThis ? "" : ' <span class="star">+1 \u2B50</span>');
+              fb.className = "ch-feedback good";
+              drawDots();
+              saveGame();
+              var qq = q;
+              q = null;
+              setTimeout(function() {
+                if (caught >= need) finish();
+                else makeQ();
+                void qq;
+              }, 700);
+            } else {
+              if (!missThis) recordStat("firefly", false);
+              missThis = true;
+              oops++;
+              f.gone = 1.2;
+              Sound.bad();
+              fb.innerHTML = "Whoa, slow down! Wait for the right one. " + q.txt + " = ?";
+              fb.className = "ch-feedback bad";
+            }
+            return;
+          }
+        }
+      }
+      function evtPos(e) {
+        var r = cv.getBoundingClientRect();
+        var p = e.changedTouches ? e.changedTouches[0] : e;
+        return [p.clientX - r.left, p.clientY - r.top];
+      }
+      cv.addEventListener("touchstart", function(e) {
+        e.preventDefault();
+        var p = evtPos(e);
+        tapAt(p[0], p[1]);
+      }, { passive: false });
+      cv.addEventListener("mousedown", function(e) {
+        var p = evtPos(e);
+        tapAt(p[0], p[1]);
+      });
+      function finish() {
+        running = false;
+        var calm = oops === 0 ? "Perfect self-control! You waited for every right answer." : oops <= 3 ? "Great self-control! You slowed down and thought." : "You did it! Next time, try to stop and think before you tap.";
+        card.innerHTML = '<div class="ch-done"><div class="burst">\u2728</div><h2>All fireflies caught!</h2><p>' + calm + '</p><p class="stars">+' + firstTries + ' \u2B50</p><button class="btn big ch-ok">Yay!</button></div>';
+        Sound.fanfare();
+        Voice.speak("All fireflies caught! " + calm);
+        onPress(card.querySelector(".ch-ok"), function() {
+          closeModal();
+          resolve({ done: true, firstTries, oops });
+        });
+      }
+      onPress(card.querySelector(".ch-say"), function() {
+        if (q) Voice.speak("Catch " + q.txt, true);
+      });
+      onPress(card.querySelector(".ch-quit"), function() {
+        running = false;
+        closeModal();
+        Voice.stop();
+        resolve({ done: false });
+      });
+      drawDots();
+      makeQ();
+      requestAnimationFrame(frame);
+    });
+  }
+  var SKILL_NAMES = { add: "Adding", sub: "Subtracting", mult: "Multiplying", div: "Dividing", count: "Skip Counting", skip: "Number Patterns", place: "Place Value", compare: "Comparing Numbers", time: "Telling Time", money: "Counting Money", frac: "Fractions", rhyme: "Rhyming", words: "Word Meanings", share: "Fair Sharing", wordprob: "Story Problems", read: "Reading Stories", spell: "Spelling", firefly: "Quick Math (Fireflies)" };
+  var UI = { busy: false, advance: null, choiceMode: false };
+  function playerLook() {
+    var L = S.look;
+    return { skin: L.skin, hair: L.hair, hairStyle: L.hairStyle, shirt: L.shirt, hat: L.hat };
+  }
+  function drawPortrait(cv, look) {
+    var c = cv.getContext("2d");
+    c.clearRect(0, 0, cv.width, cv.height);
+    if (!look) return;
+    noSmooth(c);
+    var l2 = {};
+    for (var k in look) l2[k] = look[k];
+    l2.lying = false;
+    c.drawImage(personSprite(l2, "down", 0), 0, 0);
+  }
+  function fill(text) {
+    return String(text).replace(/\{name\}/g, S.name);
+  }
+  function showDialogBox(who) {
+    var d = $("dialog");
+    d.className = "show";
+    var pc = $("portrait"), nm = $("dname");
+    if (who === "me") {
+      drawPortrait(pc, playerLook());
+      nm.textContent = S.name;
+      pc.style.display = "";
+    } else if (who && who.look) {
+      drawPortrait(pc, who.look);
+      nm.textContent = who.name;
+      pc.style.display = "";
+    } else {
+      pc.style.display = "none";
+      nm.textContent = who && who.name ? who.name : "";
+    }
+    $("dchoices").innerHTML = "";
+  }
+  function hideDialog() {
+    $("dialog").className = "";
+    UI.advance = null;
+  }
+  function say(who, text) {
+    text = fill(text);
+    return new Promise(function(resolve) {
+      showDialogBox(who);
+      var tEl = $("dtext"), i = 0, timer = null, done = false;
+      $("dnext").style.visibility = "hidden";
+      tEl.innerHTML = "";
+      var plain = text;
+      function finishTyping() {
+        if (timer) clearInterval(timer);
+        timer = null;
+        done = true;
+        tEl.innerHTML = plain;
+        $("dnext").style.visibility = "visible";
+      }
+      timer = setInterval(function() {
+        i += 1;
+        if (plain.charAt(i - 1) === "<") {
+          var close = plain.indexOf(">", i);
+          if (close > 0) i = close + 1;
+        }
+        tEl.innerHTML = plain.slice(0, i);
+        if (i % 3 === 0) Sound.blip();
+        if (i >= plain.length) finishTyping();
+      }, 24);
+      UI.lastSpeech = plain;
+      Voice.speak(plain);
+      UI.advance = function() {
+        if (!done) {
+          finishTyping();
+          return;
+        }
+        UI.advance = null;
+        resolve();
+      };
+    });
+  }
+  function ask(who, text, choices) {
+    text = fill(text);
+    return new Promise(function(resolve) {
+      showDialogBox(who);
+      $("dtext").innerHTML = text;
+      $("dnext").style.visibility = "hidden";
+      UI.lastSpeech = text + " " + choices.join(". ");
+      Voice.speak(text);
+      var box = $("dchoices");
+      UI.advance = null;
+      choices.forEach(function(ch, idx) {
+        var b = el("button", "btn choice", esc(fill(ch)));
+        onPress(b, function(e) {
+          if (e && e.stopPropagation) e.stopPropagation();
+          Sound.tap();
+          box.innerHTML = "";
+          resolve(idx);
+        });
+        box.appendChild(b);
+      });
+    });
+  }
+  function narrate(text) {
+    return say(null, text);
+  }
+  var _modalStack = 0;
+  function openModal(cls) {
+    var m = $("modal");
+    m.className = "show";
+    $("dialog").className = "";
+    var card = $("mcard");
+    card.className = "card " + (cls || "");
+    card.innerHTML = "";
+    card.scrollTop = 0;
+    _modalStack = 1;
+    return card;
+  }
+  function closeModal() {
+    $("modal").className = "";
+    $("mcard").innerHTML = "";
+    _modalStack = 0;
+  }
+  function modalOpen() {
+    return _modalStack > 0;
+  }
+  var _toastT = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.innerHTML = msg;
+    t.className = "show";
+    if (_toastT) clearTimeout(_toastT);
+    _toastT = setTimeout(function() {
+      t.className = "";
+    }, 2200);
+  }
+  var _bannerT = null;
+  function banner(text) {
+    var b = $("banner");
+    b.textContent = text;
+    b.className = "show";
+    if (_bannerT) clearTimeout(_bannerT);
+    _bannerT = setTimeout(function() {
+      b.className = "";
+    }, 2400);
+  }
+  function updateHUD() {
+    var seeds = 0, planted = 0, gems = 0, k;
+    for (k in S.seeds) if (S.seeds[k]) seeds++;
+    for (k in S.planted) if (S.planted[k]) planted++;
+    for (k in S.gems) if (S.gems[k]) gems++;
+    $("hudSeeds").innerHTML = "\u{1F331} " + (seeds + planted) + "/9";
+    $("hudGems").innerHTML = "\u{1F48E} " + gems + "/" + GEMS.length;
+    $("hudStars").innerHTML = "\u2B50 " + S.stars;
+  }
+  function runScript(fn) {
+    if (UI.busy) return Promise.resolve();
+    UI.busy = true;
+    document.body.className = document.body.className.replace(/\s*scripting/g, "") + " scripting";
+    Game.stopMoving();
+    return Promise.resolve().then(fn).catch(function(e) {
+      if (window.console) console.error(e);
+    }).then(function() {
+      hideDialog();
+      UI.busy = false;
+      document.body.className = document.body.className.replace(/\s*scripting/g, "");
+      updateHUD();
+      saveGame();
+    });
+  }
+  function openJournal(tab) {
+    if (UI.busy) return;
+    UI.busy = true;
+    Game.stopMoving();
+    var card = openModal("journal");
+    card.innerHTML = '<div class="tabs"><button data-t="quests">\u{1F4DC} Quests</button><button data-t="seeds">\u{1F331} Seeds</button><button data-t="map">\u{1F5FA}\uFE0F Map</button><button data-t="gems">\u{1F48E} Gems</button><button class="close">\u2715</button></div><div class="tabbody"></div>';
+    var body = card.querySelector(".tabbody");
+    function show(t) {
+      var btns = card.querySelectorAll(".tabs button[data-t]");
+      for (var i2 = 0; i2 < btns.length; i2++) btns[i2].className = btns[i2].getAttribute("data-t") === t ? "on" : "";
+      if (t === "quests") body.innerHTML = questListHTML();
+      if (t === "seeds") {
+        body.innerHTML = seedsHTML();
+        wireSeedCards(body);
+      }
+      if (t === "gems") body.innerHTML = gemsHTML();
+      if (t === "map") {
+        body.innerHTML = '<div class="mapwrap"><canvas id="minimap"></canvas></div><p class="small">\u2B50 = you &nbsp; \u2757 = someone needs help &nbsp; \u{1F4AC} = in progress</p>';
+        drawMiniMap($("minimap"));
+      }
+    }
+    var bs = card.querySelectorAll(".tabs button[data-t]");
+    for (var i = 0; i < bs.length; i++) (function(b) {
+      onPress(b, function() {
+        Sound.tap();
+        show(b.getAttribute("data-t"));
+      });
+    })(bs[i]);
+    onPress(card.querySelector(".close"), function() {
+      closeModal();
+      UI.busy = false;
+      Voice.stop();
+    });
+    show(tab || "quests");
+  }
+  function questListHTML() {
+    var h = '<h3>Help your neighbors!</h3><ul class="quests">';
+    for (var i = 0; i < QUESTS.length; i++) {
+      var q = QUESTS[i], st = q.status();
+      var icon = st === "done" ? "\u2705" : st === "active" ? "\u{1F4AC}" : "\u2757";
+      h += '<li class="' + st + '"><span class="qi">' + icon + "</span><div><b>" + FRUITS[q.fruit].emoji + " " + esc(q.title) + '</b><br><span class="small">' + esc(st === "done" ? "Done! You earned the Seed of " + FRUITS[q.fruit].name + "." : q.hint()) + "</span></div></li>";
+    }
+    h += "</ul>";
+    return h;
+  }
+  function seedsHTML() {
+    var h = '<h3>Fruit of the Spirit</h3><p class="verse">\u201CBut the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.\u201D <i>Galatians 5:22-23 (WEB)</i></p><div class="seedgrid">';
+    for (var i = 0; i < FRUITS.length; i++) {
+      var f = FRUITS[i], have = S.seeds[f.id] || S.planted[f.id];
+      h += '<button class="seedcard ' + (have ? "have" : "no") + '" data-i="' + i + '"><span class="emo">' + (have ? f.emoji : "\u2754") + "</span><span>" + f.name + "</span>" + (S.planted[f.id] ? '<span class="tag">planted</span>' : S.seeds[f.id] ? '<span class="tag go">plant me!</span>' : "") + "</button>";
+    }
+    return h + "</div>";
+  }
+  function wireSeedCards(body) {
+    var cards = body.querySelectorAll(".seedcard.have");
+    for (var i = 0; i < cards.length; i++) (function(cd) {
+      onPress(cd, function() {
+        var f = FRUITS[+cd.getAttribute("data-i")], v = VERSES[f.id];
+        body.innerHTML = '<div class="versecard"><div class="emo big">' + f.emoji + "</div><h3>The Seed of " + f.name + '</h3><p class="verse">\u201C' + v.text + "\u201D<br><i>" + v.ref + " (WEB)</i></p><p>" + v.lesson + '</p><button class="btn back">\u25C0 Back</button></div>';
+        Voice.speak("The seed of " + f.name + ". " + v.text + " " + v.lesson, true);
+        onPress(body.querySelector(".back"), function() {
+          body.innerHTML = seedsHTML();
+          wireSeedCards(body);
+          Voice.stop();
+        });
+      });
+    })(cards[i]);
+  }
+  function gemsHTML() {
+    var h = '<h3>Star Gems</h3><p class="small">Star Gems are hidden all over the valley. Each one shares a fun fact about God\'s world!</p><ul class="gems">';
+    for (var i = 0; i < GEMS.length; i++) h += "<li>" + (S.gems[i] ? "\u{1F48E} " + esc(GEMS[i].fact) : '\u2754 <span class="small">Not found yet\u2026 keep exploring!</span>') + "</li>";
+    return h + "</ul>";
+  }
+  function drawMiniMap(cv) {
+    var sc = 5;
+    var maxW = Math.min(560, window.innerWidth - 60);
+    sc = Math.max(3, Math.floor(maxW / MAP_W));
+    cv.width = MAP_W * sc;
+    cv.height = MAP_H * sc;
+    var c = cv.getContext("2d");
+    var col = {};
+    col[T.WATER] = "#4aa6e0";
+    col[T.LILY] = "#4aa6e0";
+    col[T.BROKEN] = "#4aa6e0";
+    col[T.SAND] = "#f0dca0";
+    col[T.PATH] = "#e0c084";
+    col[T.BRIDGE] = "#b07a40";
+    col[T.TREE] = "#2f7a2e";
+    col[T.PINE] = "#22603a";
+    col[T.APPLE] = "#3f8f2e";
+    col[T.BUSH] = "#4fae46";
+    col[T.PLAZA] = "#ddd5c4";
+    col[T.BLOCK] = "#6b4526";
+    col[T.PLOT] = "#7a4e2c";
+    col[T.FENCE] = "#a06a3a";
+    col[T.DARK] = "#64a646";
+    col[T.FOUNTAIN] = "#4aa6e0";
+    for (var y = 0; y < MAP_H; y++) for (var x = 0; x < MAP_W; x++) {
+      var t = tget(x, y), cc = col[t];
+      if (!cc) cc = t >= T.ROOF && t < T.EAVE + 6 ? ROOF_COLORS[(t - T.ROOF) % 10][0] : t >= T.WALL && t <= T.SWIN ? "#f3e4c6" : "#7fc650";
+      c.fillStyle = cc;
+      c.fillRect(x * sc, y * sc, sc, sc);
+    }
+    c.font = "bold " + Math.max(10, sc * 2.4) + "px sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    for (var i = 0; i < NPCS.length; i++) {
+      var n = NPCS[i];
+      if (n.hidden) continue;
+      var st = npcIndicator(n);
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.arc(n.x * sc + sc / 2, n.y * sc + sc / 2, sc * 0.9, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#333";
+      c.beginPath();
+      c.arc(n.x * sc + sc / 2, n.y * sc + sc / 2, sc * 0.5, 0, Math.PI * 2);
+      c.fill();
+      if (st) c.fillText(st === "!" ? "\u2757" : "\u{1F4AC}", n.x * sc + sc / 2, n.y * sc - sc * 1.2);
+    }
+    c.fillText("\u2B50", S.px * sc + sc / 2, S.py * sc + sc / 2);
+    var labels = [["Woods", 8, 18], ["Glade", 9, 4], ["Lake", 9, 38], ["Village", 30, 15.5], ["Market", 33, 39.5], ["Meadow", 50, 4.8], ["Orchard", 51, 24.5], ["Tower", 30, 2.6]];
+    c.font = "bold " + Math.max(9, sc * 1.8) + "px sans-serif";
+    for (var l = 0; l < labels.length; l++) {
+      c.fillStyle = "rgba(0,0,0,0.55)";
+      c.fillText(labels[l][0], labels[l][1] * sc + 1, labels[l][2] * sc + 1);
+      c.fillStyle = "#fff";
+      c.fillText(labels[l][0], labels[l][1] * sc, labels[l][2] * sc);
+    }
+  }
+  function openParentGate() {
+    if (UI.busy) return;
+    UI.busy = true;
+    Game.stopMoving();
+    var card = openModal("parent");
+    card.innerHTML = '<h2>Grown-ups only</h2><p>Press and hold the button for 3 seconds.</p><button class="btn big hold">Hold me <span class="bar"><span></span></span></button><button class="btn ghost close">Cancel</button>';
+    var hold = card.querySelector(".hold"), bar = card.querySelector(".bar span"), timer = null, start = 0;
+    function tick() {
+      var p = Math.min(1, (Date.now() - start) / 3e3);
+      bar.style.width = p * 100 + "%";
+      if (p >= 1) {
+        clearInterval(timer);
+        timer = null;
+        openParent(card);
+      }
+    }
+    onPress(hold, function() {
+      start = Date.now();
+      if (timer) clearInterval(timer);
+      timer = setInterval(tick, 50);
+    }, function() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        bar.style.width = "0";
+      }
+    });
+    onPress(card.querySelector(".close"), function() {
+      if (timer) clearInterval(timer);
+      closeModal();
+      UI.busy = false;
+    });
+  }
+  function openParent(card) {
+    var rows = "", k, total = 0, right = 0;
+    for (k in S.stats) {
+      var st = S.stats[k];
+      total += st.a;
+      right += st.c;
+      rows += "<tr><td>" + (SKILL_NAMES[k] || k) + "</td><td>" + st.c + " / " + st.a + "</td><td>" + (st.a ? Math.round(100 * st.c / st.a) : 0) + "%</td></tr>";
+    }
+    if (!rows) rows = '<tr><td colspan="3">No answers yet. Go play!</td></tr>';
+    var mins = Math.round(S.playTime / 60);
+    card.innerHTML = '<h2>Parent Corner</h2><div class="setrow"><span>Grade level</span><span><button class="btn small g" data-g="2">2nd</button><button class="btn small g" data-g="3">3rd</button></span></div><div class="setrow"><span>Read text aloud</span><button class="btn small tgl ra"></button></div><div class="setrow"><span>Sound effects</span><button class="btn small tgl snd"></button></div><h3>Progress</h3><p class="small">Played about ' + mins + " min \xB7 " + right + " of " + total + " answered right on the first try \xB7 \u2B50 " + S.stars + '</p><table class="stats"><tr><th>Skill</th><th>First-try right</th><th></th></tr>' + rows + '</table><h3>Install on iPad</h3><p class="small">Open this page in Safari, tap the Share button, then \u201CAdd to Home Screen.\u201D It then opens full-screen and works offline.</p><div class="setrow"><span>Start a brand-new adventure</span><button class="btn small danger reset">Erase save</button></div><button class="btn big close">Done</button>';
+    function refresh() {
+      var gs2 = card.querySelectorAll(".g");
+      for (var i2 = 0; i2 < gs2.length; i2++) gs2[i2].className = "btn small g" + (+gs2[i2].getAttribute("data-g") === S.grade ? " on" : "");
+      card.querySelector(".ra").textContent = S.readAloud ? "On" : "Off";
+      card.querySelector(".ra").className = "btn small tgl ra" + (S.readAloud ? " on" : "");
+      card.querySelector(".snd").textContent = S.sound ? "On" : "Off";
+      card.querySelector(".snd").className = "btn small tgl snd" + (S.sound ? " on" : "");
+    }
+    var gs = card.querySelectorAll(".g");
+    for (var i = 0; i < gs.length; i++) (function(b) {
+      onPress(b, function() {
+        S.grade = +b.getAttribute("data-g");
+        saveGame();
+        refresh();
+      });
+    })(gs[i]);
+    onPress(card.querySelector(".ra"), function() {
+      S.readAloud = !S.readAloud;
+      if (!S.readAloud) Voice.stop();
+      saveGame();
+      refresh();
+    });
+    onPress(card.querySelector(".snd"), function() {
+      S.sound = !S.sound;
+      saveGame();
+      refresh();
+    });
+    var resetArmed = false;
+    onPress(card.querySelector(".reset"), function() {
+      var b = card.querySelector(".reset");
+      if (!resetArmed) {
+        resetArmed = true;
+        b.textContent = "Tap again to erase";
+        return;
+      }
+      clearGame();
+      location.reload();
+    });
+    onPress(card.querySelector(".close"), function() {
+      closeModal();
+      UI.busy = false;
+    });
+    refresh();
+  }
+  function openShop() {
+    return new Promise(function(resolve) {
+      var card = openModal("shop");
+      function render() {
+        var h = "<h2>\u{1F3A9} Silas's Hat Shop</h2><p>You have <b>\u2B50 " + S.stars + '</b> stars. Earn stars by answering right on the first try!</p><div class="hats">';
+        for (var i = 0; i < HATS.length; i++) {
+          var hat = HATS[i], own = !!S.hats[hat.id], worn = S.look.hat === i;
+          h += '<div class="hat"><canvas data-i="' + i + '" width="16" height="18"></canvas><b>' + hat.name + "</b>" + (own ? '<button class="btn small wear" data-i="' + i + '">' + (worn ? "Take off" : "Wear") + "</button>" : '<button class="btn small buy" data-i="' + i + '"' + (S.stars < hat.cost ? " disabled" : "") + ">\u2B50 " + hat.cost + "</button>") + "</div>";
+        }
+        h += '</div><button class="btn big close">Thanks, Silas!</button>';
+        card.innerHTML = h;
+        var cvs = card.querySelectorAll("canvas");
+        for (var j = 0; j < cvs.length; j++) {
+          var lk = playerLook();
+          lk.hat = +cvs[j].getAttribute("data-i");
+          drawPortrait(cvs[j], lk);
+        }
+        var buys = card.querySelectorAll(".buy");
+        for (var b = 0; b < buys.length; b++) (function(btn) {
+          onPress(btn, function() {
+            var hh = HATS[+btn.getAttribute("data-i")];
+            if (S.stars < hh.cost) return;
+            S.stars -= hh.cost;
+            S.hats[hh.id] = true;
+            S.look.hat = +btn.getAttribute("data-i");
+            Sound.gem();
+            saveGame();
+            updateHUD();
+            render();
+          });
+        })(buys[b]);
+        var wears = card.querySelectorAll(".wear");
+        for (var w = 0; w < wears.length; w++) (function(btn) {
+          onPress(btn, function() {
+            var idx = +btn.getAttribute("data-i");
+            S.look.hat = S.look.hat === idx ? -1 : idx;
+            Sound.tap();
+            saveGame();
+            render();
+          });
+        })(wears[w]);
+        onPress(card.querySelector(".close"), function() {
+          closeModal();
+          resolve();
+        });
+      }
+      render();
+    });
+  }
+  function openPractice() {
+    return new Promise(function(resolve) {
+      var card = openModal("practice");
+      var skills = [["add", "\u2795 Adding"], ["sub", "\u2796 Subtracting"], ["mult", "\u2716\uFE0F Multiplying"], ["div", "\u2797 Dividing"], ["time", "\u{1F550} Telling Time"], ["money", "\u{1FA99} Money"], ["frac", "\u{1F355} Fractions"], ["place", "\u{1F9F1} Place Value"], ["compare", "\u2696\uFE0F Bigger or Smaller"], ["skip", "\u{1F522} Patterns"], ["rhyme", "\u{1F3B5} Rhymes"], ["words", "\u{1F4DA} Word Meanings"], ["read", "\u{1F4D6} Story Time"], ["spell", "\u{1F524} Spelling"], ["firefly", "\u2728 Firefly Catch"]];
+      var h = '<h2>\u{1F4CB} Practice Board</h2><p>Pick anything to practice. Earn \u2B50 stars for Silas\'s hat shop!</p><div class="skillgrid">';
+      for (var i = 0; i < skills.length; i++) h += '<button class="btn skill" data-s="' + skills[i][0] + '">' + skills[i][1] + "</button>";
+      h += '</div><button class="btn ghost close">Close</button>';
+      card.innerHTML = h;
+      var bs = card.querySelectorAll(".skill");
+      for (var j = 0; j < bs.length; j++) (function(b) {
+        onPress(b, function() {
+          var s = b.getAttribute("data-s");
+          var p;
+          if (s === "read") p = readingChallenge(null);
+          else if (s === "spell") p = spellChallenge({ title: "Spelling", need: 4 });
+          else if (s === "firefly") p = fireflyGame({ need: 6 });
+          else p = challenge({ title: SKILL_NAMES[s] || "Practice", skill: s, need: 5 });
+          p.then(function() {
+            resolve();
+          });
+        });
+      })(bs[j]);
+      onPress(card.querySelector(".close"), function() {
+        closeModal();
+        resolve();
+      });
+    });
+  }
+  function showTitle() {
+    var t = $("title");
+    t.className = "show";
+    var tt = $("titleTree");
+    if (tt) {
+      var tc = tt.getContext("2d");
+      tc.clearRect(0, 0, 48, 64);
+      tc.drawImage(greatTreeSprite(3), 0, 0);
+    }
+    var saved = loadGame();
+    var box = $("titleButtons");
+    box.innerHTML = "";
+    if (saved) {
+      var cont = el("button", "btn big", "\u25B6 Continue (" + esc(saved.name) + ")");
+      onPress(cont, function() {
+        S = saved;
+        t.className = "";
+        Game.start(false);
+      });
+      box.appendChild(cont);
+    }
+    var nw = el("button", "btn big" + (saved ? " ghost" : ""), saved ? "New Adventure" : "\u25B6 Start Adventure");
+    onPress(nw, function() {
+      if (saved && !nw._armed) {
+        nw._armed = true;
+        nw.textContent = "Tap again (erases old save)";
+        return;
+      }
+      S = newState();
+      t.className = "";
+      showCreator();
+    });
+    box.appendChild(nw);
+  }
+  function showCreator() {
+    var card = openModal("creator");
+    var L = S.look;
+    card.innerHTML = '<h2>Who are you?</h2><div class="creator"><canvas id="cprev" width="16" height="18"></canvas><div class="copts"><label>Your name<input id="cname" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your name"></label><div class="crow"><span>Skin</span><div class="sw" data-k="skin"></div></div><div class="crow"><span>Hair</span><div class="sw" data-k="hair"></div></div><div class="crow"><span>Style</span><div class="sw" data-k="hairStyle"></div></div><div class="crow"><span>Shirt</span><div class="sw" data-k="shirt"></div></div><div class="crow"><span>Grade</span><div class="sw" data-k="grade"></div></div></div></div><button class="btn big go">Begin! \u{1F331}</button>';
+    var prev = $("cprev");
+    function redraw() {
+      drawPortrait(prev, playerLook());
+    }
+    var defs = { skin: SKINS, hair: HAIRS.slice(0, 6), hairStyle: ["Short", "Long", "Bun"], shirt: SHIRTS, grade: ["2nd", "3rd"] };
+    var sws = card.querySelectorAll(".sw");
+    for (var i = 0; i < sws.length; i++) (function(box) {
+      var k = box.getAttribute("data-k"), arr = defs[k];
+      arr.forEach(function(v, idx) {
+        var isColor = v.charAt(0) === "#";
+        var b = el("button", "swatch" + (isColor ? "" : " word"), isColor ? "" : v);
+        if (isColor) b.style.background = v;
+        var val = k === "hairStyle" ? [0, 1, 3][idx] : k === "grade" ? idx + 2 : idx;
+        b._val = val;
+        onPress(b, function() {
+          if (k === "grade") S.grade = val;
+          else L[k] = val;
+          Sound.tap();
+          mark();
+          redraw();
+        });
+        box.appendChild(b);
+      });
+    })(sws[i]);
+    function mark() {
+      for (var i2 = 0; i2 < sws.length; i2++) {
+        var k = sws[i2].getAttribute("data-k"), cur = k === "grade" ? S.grade : L[k];
+        var bs = sws[i2].children;
+        for (var j = 0; j < bs.length; j++) bs[j].className = bs[j].className.replace(" on", "") + (bs[j]._val === cur ? " on" : "");
+      }
+    }
+    mark();
+    redraw();
+    onPress(card.querySelector(".go"), function() {
+      var nm = ($("cname").value || "").replace(/[<>]/g, "").trim();
+      if (!nm) {
+        $("cname").focus();
+        $("cname").placeholder = "Type your name first!";
+        return;
+      }
+      S.name = nm.charAt(0).toUpperCase() + nm.slice(1);
+      closeModal();
+      saveGame();
+      Game.start(true);
+    });
+  }
+  var VERSES = {
+    love: { ref: "Luke 15:6", text: "Rejoice with me, for I have found my sheep which was lost!", lesson: "Jesus told a story about a shepherd who left 99 sheep to find the one that was lost. God loves every single person, and that includes you!" },
+    joy: { ref: "Psalm 100:1-2", text: "Shout for joy to the LORD, all you lands! Serve the LORD with gladness. Come before his presence with singing.", lesson: "Joy is a deep happiness that comes from knowing God loves us. We can share joy with songs and smiles!" },
+    peace: { ref: "Matthew 5:9", text: "Blessed are the peacemakers, for they shall be called children of God.", lesson: "A peacemaker helps people stop fighting and treat each other fairly." },
+    patience: { ref: "Ecclesiastes 3:1", text: "For everything there is a season, and a time for every purpose under heaven.", lesson: "Patience means waiting calmly. Good things, like fruit on a tree, take time to grow." },
+    kindness: { ref: "Ephesians 4:32", text: "And be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you.", lesson: "Like the Good Samaritan in Jesus' story, we show kindness when we stop and help someone who needs it." },
+    goodness: { ref: "Galatians 6:9", text: "Let's not be weary in doing good, for we will reap in due season, if we don't give up.", lesson: "Goodness means doing what is right, like telling the truth and giving back what isn't ours, even when no one is watching." },
+    faithfulness: { ref: "Lamentations 3:23", text: "They are new every morning. Great is your faithfulness.", lesson: "Being faithful means keeping your promises. God always keeps His promises to us!" },
+    gentleness: { ref: "Proverbs 15:1", text: "A gentle answer turns away wrath, but a harsh word stirs up anger.", lesson: "Gentle words can calm an angry heart. Speak softly and kindly, even when someone is grumpy." },
+    selfcontrol: { ref: "2 Timothy 1:7", text: "For God didn't give us a spirit of fear, but of power, love, and self-control.", lesson: "Self-control means stopping to think before we act, and waiting for the right choice instead of grabbing the first one." }
+  };
+  function hasSeed(id) {
+    return !!(S.seeds[id] || S.planted[id]);
+  }
+  function plantedCount() {
+    var n = 0;
+    for (var k in S.planted) if (S.planted[k]) n++;
+    return n;
+  }
+  function hasUnplanted() {
+    for (var k in S.seeds) if (S.seeds[k] && !S.planted[k]) return true;
+    return false;
+  }
+  function treeStage() {
+    var n = plantedCount();
+    return n >= 9 ? 3 : n >= 4 ? 2 : n >= 1 ? 1 : 0;
+  }
+  var QUESTS = [
+    {
+      fruit: 0,
+      title: "The Lost Sheep",
+      status: function() {
+        return hasSeed("love") ? "done" : flag("eliAsked") || flag("sheepFollowing") ? "active" : "new";
+      },
+      hint: function() {
+        if (flag("sheepFollowing")) return "Bring Little Dove back to Shepherd Eli in Sunny Meadow!";
+        if (!flag("eliAsked")) return "Talk to Shepherd Eli in Sunny Meadow (east).";
+        return flag("bridgeFixed") ? "Find Little Dove, the lost sheep, near Mirror Lake in the woods." : "Little Dove is across the river. Help Ezra fix the bridge first!";
+      }
+    },
+    { fruit: 1, title: "A Joyful Song", status: function() {
+      return hasSeed("joy") ? "done" : "new";
+    }, hint: function() {
+      return "Help Miriam at the fountain write a happy song.";
+    } },
+    { fruit: 2, title: "The Apple Argument", status: function() {
+      return hasSeed("peace") ? "done" : "new";
+    }, hint: function() {
+      return "Help Caleb and Josh at the Apple Orchard stop arguing.";
+    } },
+    { fruit: 3, title: "Clocks of the Bell Tower", status: function() {
+      return hasSeed("patience") ? "done" : "new";
+    }, hint: function() {
+      return "Help Tobias fix the clocks at the Bell Tower (north).";
+    } },
+    {
+      fruit: 4,
+      title: "The Hurt Traveler",
+      status: function() {
+        return hasSeed("kindness") ? "done" : flag("travelerMet") ? "active" : "new";
+      },
+      hint: function() {
+        if (!flag("travelerMet")) return "Someone is hurt on the road to the east!";
+        if (!flag("innPaid")) return "Ask Hosea at the inn (Market Lane) to help Jonah.";
+        return "Visit Jonah at the inn in Market Lane.";
+      }
+    },
+    {
+      fruit: 5,
+      title: "The Lost Coin Pouch",
+      status: function() {
+        return hasSeed("goodness") ? "done" : flag("pouchFound") || flag("silasAsked") ? "active" : "new";
+      },
+      hint: function() {
+        return flag("pouchFound") ? "Return the coin pouch to Silas the shopkeeper." : "Silas the shopkeeper in Market Lane lost something. Keep your eyes open!";
+      }
+    },
+    { fruit: 6, title: "A Promise to Keep", status: function() {
+      return hasSeed("faithfulness") ? "done" : "new";
+    }, hint: function() {
+      return "Help Ezra the builder fix the broken bridge (west of the village).";
+    } },
+    {
+      fruit: 7,
+      title: "Grumpy Mr. Barnaby",
+      status: function() {
+        return hasSeed("gentleness") ? "done" : flag("barnabyMet") ? "active" : "new";
+      },
+      hint: function() {
+        return flag("bridgeFixed") ? "Visit Mr. Barnaby's cabin in the Whispering Woods (south-west)." : "Mr. Barnaby lives across the river. Fix the bridge first!";
+      }
+    },
+    {
+      fruit: 8,
+      title: "Firefly Glade",
+      status: function() {
+        return hasSeed("selfcontrol") ? "done" : "new";
+      },
+      hint: function() {
+        return flag("bridgeFixed") ? "Find Hannah in Firefly Glade (north part of the woods)." : "Hannah lives across the river. Fix the bridge first!";
+      }
+    }
+  ];
+  function npcIndicator(n) {
+    switch (n.id) {
+      case "ruth":
+        return !flag("metRuth") || hasUnplanted() ? "!" : null;
+      case "eli":
+        return hasSeed("love") ? null : flag("sheepFollowing") ? "!" : flag("eliAsked") ? "\u2026" : "!";
+      case "miriam":
+        return hasSeed("joy") ? null : "!";
+      case "caleb":
+        return hasSeed("peace") ? null : "!";
+      case "tobias":
+        return hasSeed("patience") ? null : "!";
+      case "traveler":
+        return hasSeed("kindness") ? null : !flag("travelerMet") || flag("innPaid") ? "!" : "\u2026";
+      case "hosea":
+        return flag("travelerMet") && !flag("innPaid") ? "!" : null;
+      case "silas":
+        return hasSeed("goodness") ? null : flag("pouchFound") ? "!" : flag("silasAsked") ? "\u2026" : "!";
+      case "ezra":
+        return flag("bridgeFixed") ? null : "!";
+      case "barnaby":
+        return hasSeed("gentleness") ? null : "!";
+      case "hannah":
+        return hasSeed("selfcontrol") ? null : "!";
+      case "lena":
+        return flag("lenaMet") ? null : "!";
+    }
+    return null;
+  }
+  function nextHint() {
+    for (var i = 0; i < QUESTS.length; i++) if (QUESTS[i].status() !== "done") return QUESTS[i].hint();
+    return "You found every seed!";
+  }
+  function giveSeed(id) {
+    return new Promise(function(resolve) {
+      S.seeds[id] = true;
+      saveGame();
+      updateHUD();
+      var f = null;
+      for (var i = 0; i < FRUITS.length; i++) if (FRUITS[i].id === id) f = FRUITS[i];
+      var v = VERSES[id];
+      hideDialog();
+      var card = openModal("seed");
+      card.innerHTML = '<div class="seedreveal"><div class="glow">' + f.emoji + "</div><h2>You earned the<br>Seed of " + f.name + '!</h2><p class="verse">\u201C' + v.text + "\u201D<br><i>" + v.ref + " (WEB)</i></p><p>" + v.lesson + '</p><p class="small">Plant it in the Great Garden in the village!</p><button class="btn big ok">Hooray! \u{1F331}</button></div>';
+      Sound.fanfare();
+      Voice.speak("You earned the seed of " + f.name + "! " + v.text + ". " + v.lesson);
+      Game.burst(S.px, S.py, f.color);
+      onPress(card.querySelector(".ok"), function() {
+        closeModal();
+        Voice.stop();
+        resolve();
+      });
+    });
+  }
+  function replay(n, label, fn) {
+    return ask(n, "Want to play again and earn more \u2B50 stars?", ["Yes! " + label, "Maybe later"]).then(function(c) {
+      if (c === 0) return fn();
+    });
+  }
+  var LATER = "That's okay! Come back when you're ready.";
+  function me(t) {
+    return say("me", t);
+  }
+  var TALK = {};
+  TALK.ruth = async function(n) {
+    if (!flag("metRuth")) {
+      await say(n, "There you are, {name}! Welcome to the Great Garden.");
+      await say(n, "This is the Great Tree of Hopewell. It used to bloom with nine kinds of fruit!");
+      await say(n, "But it has been bare for a long, long time, and the nine garden plots are empty.");
+      await say(n, "The Bible says the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.");
+      await say(n, "When we help others, those good things grow in us, like seeds! And our neighbors need help all over the valley.");
+      await say(n, "Each time you help someone, you will earn a special seed. Bring the seeds here and plant them in the garden.");
+      await say(n, "Tap the \u{1F4D6} button to see your journal and map. Look for friends with a <b>!</b> above their heads!");
+      setFlag("metRuth");
+      return;
+    }
+    if (hasUnplanted()) {
+      await say(n, "Oh my! You have seeds! Let's plant them right now.");
+      await plantSeeds();
+      return;
+    }
+    if (flag("ending")) {
+      await say(n, pick(["Look at our beautiful tree, {name}! Thank you!", "The whole valley is singing because of you.", "Remember: keep growing good fruit every day!"]));
+      return;
+    }
+    var left = 9 - plantedCount();
+    await say(n, left === 9 ? "The garden is waiting for its first seed!" : "You have planted " + (9 - left) + " seed" + (9 - left === 1 ? "" : "s") + ". Only " + left + " more to go!");
+    await say(n, "Here's a hint: " + nextHint());
+  };
+  TALK.eli = async function(n) {
+    if (hasSeed("love")) {
+      await say(n, "Every sheep matters to me, and every person matters to God!");
+      await replay(n, "Count sheep", function() {
+        return challenge({ title: "Count the Sheep", skill: "count", need: 3 });
+      });
+      return;
+    }
+    if (flag("sheepFollowing")) {
+      await say(n, "Little Dove! You found her! Oh, thank you, thank you!");
+      if (!flag("eliAsked")) {
+        await say(n, "Will you help me count my flock to be sure everyone is home?");
+        var r0 = await challenge({ title: "Count the Sheep", skill: "count", need: 3 });
+        if (!r0.done) {
+          await say(n, LATER);
+          return;
+        }
+      }
+      Game.returnSheep();
+      await say(n, "I have a hundred sheep, and when even one is lost, I go looking for it.");
+      await say(n, "Jesus told a story just like that. God never stops looking for the ones He loves.");
+      await giveSeed("love");
+      setFlag("eliAsked");
+      return;
+    }
+    if (!flag("eliAsked")) {
+      await say(n, "Oh dear, oh dear. I'm Eli, the shepherd. I take care of the sheep here in Sunny Meadow.");
+      await say(n, "I think one of my sheep wandered away! Will you help me count my flock?");
+      var c = await ask(n, "Will you help?", ["Yes, I'll help!", "Not right now"]);
+      if (c === 1) {
+        await say(n, LATER);
+        return;
+      }
+      var r = await challenge({ title: "Count the Sheep", skill: "count", need: 3 });
+      if (!r.done) {
+        await say(n, LATER);
+        return;
+      }
+      await say(n, "Just as I feared. One is missing: Little Dove! She has a pink bow on her head.");
+      await say(n, "She loves the soft grass by Mirror Lake, across the river in the woods.");
+      if (!flag("bridgeFixed")) await say(n, "But the bridge is broken! Maybe Ezra the builder can fix it.");
+      await say(n, "Please bring her home, {name}!");
+      setFlag("eliAsked");
+      return;
+    }
+    await say(n, flag("bridgeFixed") ? "Have you found Little Dove? Look by Mirror Lake in the woods!" : "Little Dove is across the river. Ezra the builder is fixing the bridge.");
+  };
+  TALK.lostSheep = async function() {
+    if (flag("sheepFollowing")) {
+      await narrate("Little Dove is following you. Baa!");
+      return;
+    }
+    Sound.gem();
+    await narrate("Baa! It's a little sheep with a pink bow. She looks lost and lonely.");
+    await me("Don't worry, little one. Let's find your shepherd!");
+    await narrate("The sheep will follow you now. Bring her to Shepherd Eli in Sunny Meadow!");
+    setFlag("sheepFollowing");
+    Game.sheepFollow();
+  };
+  TALK.miriam = async function(n) {
+    if (hasSeed("joy")) {
+      await say(n, "La la la! We sang our song for the whole village! \u266A");
+      await replay(n, "Rhyme time", function() {
+        return challenge({ title: "Rhyme Time", skill: "rhyme", need: 4 });
+      });
+      return;
+    }
+    await say(n, "Hi! I'm Miriam! Benny and I want to write a happy song for the whole village to sing!");
+    await say(n, "But every good song needs rhyming words, and we're stuck.");
+    var c = await ask(n, "Will you help us find rhymes?", ["Sure!", "Maybe later"]);
+    if (c === 1) {
+      await say(n, LATER);
+      return;
+    }
+    var r = await challenge({ title: "Rhyme Time", skill: "rhyme", need: 4 });
+    if (!r.done) {
+      await say(n, LATER);
+      return;
+    }
+    await say(n, "Yay! Our song is ready! Listen!");
+    hideDialog();
+    var dur = Sound.song() || 4;
+    Game.notes(41, 27, dur);
+    await wait(dur * 1e3 + 300);
+    await say(n, "Singing makes my heart so happy! Thank you, {name}!");
+    await giveSeed("joy");
+  };
+  TALK.benny = async function(n) {
+    if (!hasSeed("joy")) {
+      await say(n, "Miriam is the best singer in Hopewell! She needs help with rhymes.");
+      return;
+    }
+    await say(n, pick(["I heard there are shiny Star Gems hidden in tricky spots all over the valley!", "Did you know Grandma Ruth can whistle like a bird?", "Our song was SO good. I did the clapping part!"]));
+  };
+  async function peaceScript(n) {
+    var caleb = NPC_BY_ID.caleb, josh = NPC_BY_ID.josh;
+    if (hasSeed("peace")) {
+      await say(n, n.id === "caleb" ? "Josh and I share everything now. Well... almost everything!" : "Being fair feels a lot better than fighting.");
+      await replay(n, "Share apples", function() {
+        return challenge({ title: "Fair Sharing", skill: "share", need: 3 });
+      });
+      return;
+    }
+    await say(caleb, "These are MY apples!");
+    await say(josh, "No way! They're MINE! I picked them too!");
+    await narrate("The brothers are arguing over a big basket of apples.");
+    while (true) {
+      var c = await ask("me", "What should I do?", ['Say: "Let\'s share them fairly!"', "Grab the apples and run!"]);
+      if (c === 0) break;
+      await narrate("Hmm... that wouldn't be fair or kind. A peacemaker helps others get along. Let's try again.");
+    }
+    await say(caleb, "Share them? But how do we make it fair?");
+    await say(josh, "Will you help us split the apples evenly?");
+    var r = await challenge({ title: "Fair Sharing", skill: "share", need: 3 });
+    if (!r.done) {
+      await say(caleb, LATER);
+      return;
+    }
+    await say(josh, "Wow, now it's fair! Everyone gets the same.");
+    await say(caleb, "Sorry I yelled at you, Josh.");
+    await say(josh, "I'm sorry too. Want to go climb the big tree?");
+    await giveSeed("peace");
+  }
+  TALK.caleb = peaceScript;
+  TALK.josh = peaceScript;
+  TALK.tobias = async function(n) {
+    if (hasSeed("patience")) {
+      await say(n, "Tick-tock! All my clocks are right on time, thanks to you.");
+      await replay(n, "Read clocks", function() {
+        return challenge({ title: "Clock Repair", skill: "time", need: 4 });
+      });
+      return;
+    }
+    await say(n, "Tick-tock, tick-tock... Hello there! I'm Tobias, the clockmaker.");
+    await say(n, "A storm knocked all my clocks out of order, and the village bell can't ring until I know the right times.");
+    await say(n, "Fixing clocks takes patience. You have to look carefully and not rush.");
+    var c = await ask(n, "Will you help me read the clocks?", ["I'll try!", "Not now"]);
+    if (c === 1) {
+      await say(n, LATER);
+      return;
+    }
+    var r = await challenge({ title: "Clock Repair", skill: "time", need: 4 });
+    if (!r.done) {
+      await say(n, LATER);
+      return;
+    }
+    await say(n, "Patience paid off! Now... let's ring the bell!");
+    hideDialog();
+    Sound.bell();
+    Game.notes(30, 6, 2.2);
+    await wait(2300);
+    await say(n, "Good things take time, just like fruit growing on a tree.");
+    await giveSeed("patience");
+  };
+  TALK.traveler = async function(n) {
+    if (hasSeed("kindness")) {
+      await say(n, "My ankle is all better! I'll never forget your kindness.");
+      return;
+    }
+    if (flag("innPaid")) {
+      await say(n, "Hello, friend! Hosea gave me a warm bed and a bowl of soup. My ankle feels much better.");
+      await say(n, "Lots of people walked past me on the road. But you stopped to help.");
+      await say(n, "You were just like the Good Samaritan in the story Jesus told!");
+      await giveSeed("kindness");
+      return;
+    }
+    if (flag("travelerMet")) {
+      await say(n, "Please ask Hosea at the inn if I can rest there. The inn is in Market Lane, south of the village.");
+      return;
+    }
+    await say(n, "Ohh... help... I tripped on a rock and hurt my ankle.");
+    await say(n, "Lots of people have walked right past me today.");
+    while (true) {
+      var c = await ask("me", "What should I do?", ["Stop and help him", "Keep walking"]);
+      if (c === 0) break;
+      await narrate("Hmm... Jesus told a story about a man who stopped to help someone hurt on the road. Maybe we should help.");
+    }
+    await me("Don't worry! I'll help you.");
+    await say(n, "Thank you! My name is Jonah. Could you ask Hosea at the inn if I can stay and rest? He's in Market Lane.");
+    await say(n, "Here, take my coins to pay for the room.");
+    setFlag("travelerMet");
+  };
+  TALK.hosea = async function(n) {
+    if (flag("travelerMet") && !flag("innPaid")) {
+      await say(n, "A hurt traveler on the road? Of course he can stay here!");
+      await say(n, "He sent his coins? Let's count them to be sure. Will you help me count?");
+      var r = await challenge({ title: "Count the Coins", skill: "money", need: 3 });
+      if (!r.done) {
+        await say(n, LATER);
+        return;
+      }
+      await say(n, "That's plenty! I'll fetch him with my cart right away.");
+      hideDialog();
+      Game.moveTraveler();
+      await narrate("Hosea brought Jonah to the inn and wrapped up his ankle.");
+      await say(n, "Go say hello to Jonah. He's right here by the inn.");
+      setFlag("innPaid");
+      return;
+    }
+    await say(n, pick(["Welcome to the Hopewell Inn! Nice and cozy.", "A kind word is like a warm blanket!", "We always have room for someone who needs help."]));
+    if (hasSeed("kindness")) await replay(n, "Count coins", function() {
+      return challenge({ title: "Count the Coins", skill: "money", need: 3 });
+    });
+  };
+  TALK.mae = async function(n) {
+    await say(n, pick(['Fresh bread! Smell that? Jesus said, "I am the bread of life."', "I bake rolls every morning before the sun comes up!", "Sharing bread is the best way to make a friend."]));
+    if (flag("travelerMet") && !flag("innPaid")) await say(n, "A hurt traveler? Hosea at the inn will help. His inn is just down the lane.");
+    var c = await ask(n, "Want to help me count rolls for my baskets?", ["Yes! (\u2B50 stars)", "No, thanks"]);
+    if (c === 0) await challenge({ title: "Baker's Baskets", skill: "mult", need: 3 });
+  };
+  TALK.silas = async function(n) {
+    if (hasSeed("goodness")) {
+      var c = await ask(n, "Welcome back, my honest friend! What can I do for you?", ["\u{1F3A9} Look at hats", "\u{1F9EE} Shop sums (\u2B50 stars)", "Just saying hi"]);
+      if (c === 0) {
+        hideDialog();
+        await openShop();
+      } else if (c === 1) await challenge({ title: "Shop Sums", skill: "wordprob", need: 3 });
+      else await say(n, "Hello to you too!");
+      return;
+    }
+    if (flag("pouchFound")) {
+      await say(n, "My coin pouch! You found it and brought it back to me!");
+      await say(n, "Lots of people would have just kept it. That was honest and good!");
+      await say(n, "Now that I can think straight again, will you help me with my shop sums?");
+      var r = await challenge({ title: "Shop Sums", skill: "wordprob", need: 3 });
+      if (!r.done) {
+        await say(n, LATER);
+        return;
+      }
+      await say(n, "Thank you! From now on, my hat shop is open for you. Spend your \u2B50 stars anytime!");
+      await giveSeed("goodness");
+      return;
+    }
+    await say(n, "Oh no, oh no! I dropped my coin pouch somewhere around the market!");
+    await say(n, "I'm so upset I can't even do my sums. If you see it, would you let me know?");
+    setFlag("silasAsked");
+  };
+  TALK.pouch = async function() {
+    await narrate("You found a little coin pouch! It's full of shiny coins.");
+    while (true) {
+      var c = await ask("me", "What should I do?", ["Find out who lost it", "Keep it for myself"]);
+      if (c === 0) break;
+      await narrate("Hmm... it doesn't belong to you. Someone might be sad and worried. Goodness means doing what's right.");
+    }
+    await me("I'll find the owner!");
+    await narrate(flag("silasAsked") ? "Silas the shopkeeper said he lost a pouch!" : "Maybe someone in Market Lane is missing it.");
+    setFlag("pouchFound");
+  };
+  TALK.ezra = async function(n) {
+    if (flag("bridgeFixed")) {
+      await say(n, "A promise is like a bridge. People count on it!");
+      await replay(n, "Plank puzzles", function() {
+        return challenge({ title: "Bridge Planks", skill: "place", need: 4 });
+      });
+      return;
+    }
+    await say(n, "Howdy! I'm Ezra the builder. I promised the village I'd fix this bridge, and I always keep my promises!");
+    await say(n, "But the storm mixed up my planks. Each plank has a number, and I need exactly the right ones.");
+    var c = await ask(n, "Will you help me find the right planks?", ["Let's build!", "Maybe later"]);
+    if (c === 1) {
+      await say(n, LATER);
+      return;
+    }
+    var r = await challenge({ title: "Bridge Planks", skill: "place", need: 4 });
+    if (!r.done) {
+      await say(n, LATER);
+      return;
+    }
+    hideDialog();
+    await narrate("Hammer, hammer... BANG! Saw, saw... CLUNK!");
+    Game.fixBridge();
+    await say(n, "The bridge is fixed! Promise kept!");
+    await say(n, "Now you can cross the river to the Whispering Woods.");
+    await giveSeed("faithfulness");
+  };
+  TALK.barnaby = async function(n) {
+    if (hasSeed("gentleness")) {
+      await say(n, "Come visit my flowers anytime! Just walk on the path, please. Heh heh.");
+      await replay(n, "Spell kind words", function() {
+        return spellChallenge({ title: "Kind Words", need: 3 });
+      });
+      return;
+    }
+    setFlag("barnabyMet");
+    await say(n, "HMPH! What do YOU want? Kids are always stomping on my flowers!");
+    while (true) {
+      var c = await ask("me", "What should I say?", ['Shout back: "I didn\'t do it!"', 'Say gently: "I\'m sorry. Can I help?"']);
+      if (c === 1) break;
+      await say(n, "SEE? Nobody ever listens to me!");
+      await narrate("Hmm... harsh words made him even grumpier. Let's try a gentle answer.");
+    }
+    await say(n, "...Oh. Well. Nobody has asked me that in a long time.");
+    await say(n, "The wind blew the letters off my garden sign. It used to have kind words on it. Can you put them back?");
+    var r = await spellChallenge({ title: "Kind Words", need: 3 });
+    if (!r.done) {
+      await say(n, "Hmph. Maybe later, then.");
+      return;
+    }
+    await say(n, "Look at that! My sign looks wonderful again.");
+    await say(n, "I suppose I have been a bit grumpy. Thank you for being so gentle with an old man.");
+    await giveSeed("gentleness");
+  };
+  TALK.hannah = async function(n) {
+    if (hasSeed("selfcontrol")) {
+      await say(n, "The lamps of the valley are shining bright, thanks to you!");
+      await replay(n, "Catch fireflies", function() {
+        return fireflyGame({ need: 6 });
+      });
+      return;
+    }
+    await say(n, "Shh... welcome to Firefly Glade. I'm Hannah. I light the lamps of the valley with firefly glow.");
+    await say(n, "But you can only catch a firefly that shines the right answer. If you rush and grab the wrong one, it flies away!");
+    await say(n, "It takes self-control: STOP, THINK, then TAP.");
+    var c = await ask(n, "Ready to try?", ["I'm ready!", "Not yet"]);
+    if (c === 1) {
+      await say(n, LATER);
+      return;
+    }
+    var r = await fireflyGame({ need: 6 });
+    if (!r.done) {
+      await say(n, LATER);
+      return;
+    }
+    await say(n, "Wonderful! You were calm and careful. Now the lamps will glow all night long.");
+    await giveSeed("selfcontrol");
+  };
+  TALK.lena = async function(n) {
+    if (!flag("lenaMet")) {
+      await say(n, "Welcome to the Hopewell Library! I'm Lena. Books are like windows to the whole world.");
+      setFlag("lenaMet");
+    }
+    var c = await ask(n, "What would you like to do?", ["\u{1F4D6} Story Time", "\u{1F4DA} Word Game", "Just looking"]);
+    var r = null;
+    if (c === 0) r = await readingChallenge(n);
+    else if (c === 1) r = await challenge({ title: "Word Game", skill: "words", need: 4 });
+    else {
+      await say(n, "Take your time! Reading makes your mind grow strong.");
+      return;
+    }
+    if (r && r.done) {
+      S.bookmarks = (S.bookmarks || 0) + 1;
+      if (S.bookmarks === 3) {
+        S.stars += 5;
+        await say(n, "Three visits! Here is a Golden Bookmark, plus 5 bonus stars! \u2B50");
+      } else await say(n, "Well done! Come back for another one anytime.");
+    }
+  };
+  async function plantSeeds() {
+    var planted = [];
+    for (var i = 0; i < FRUITS.length; i++) {
+      var id = FRUITS[i].id;
+      if (S.seeds[id] && !S.planted[id]) {
+        S.planted[id] = true;
+        S.seeds[id] = false;
+        planted.push(i);
+      }
+    }
+    if (!planted.length) return;
+    saveGame();
+    updateHUD();
+    hideDialog();
+    Sound.bloom();
+    for (var j = 0; j < planted.length; j++) {
+      var p = POI.plots[planted[j]];
+      Game.burst(p[0], p[1], FRUITS[planted[j]].color);
+    }
+    await wait(900);
+    var names = planted.map(function(i2) {
+      return FRUITS[i2].name;
+    }).join(", ");
+    await narrate("You planted the Seed" + (planted.length > 1 ? "s" : "") + " of " + names + "! \u{1F331}");
+    var n = plantedCount();
+    if (n >= 9) {
+      await endingScene();
+      return;
+    }
+    if (n === 1) await narrate("Look! Tiny buds are growing on the Great Tree!");
+    else if (n === 4) await narrate("The Great Tree is growing green leaves!");
+    else await narrate(n + " of 9 seeds planted. The garden is growing!");
+  }
+  async function interactTile(x, y) {
+    var t = tget(x, y), key = x + "," + y;
+    if (t === T.PLOT) {
+      var idx = -1;
+      for (var i = 0; i < POI.plots.length; i++) if (POI.plots[i][0] === x && POI.plots[i][1] === y) idx = i;
+      if (hasUnplanted()) {
+        await plantSeeds();
+        return;
+      }
+      var f = FRUITS[idx];
+      if (S.planted[f.id]) await narrate("The Seed of " + f.name + " " + f.emoji + " is growing here!");
+      else await narrate("This garden plot is waiting for the Seed of " + f.name + ".");
+      return;
+    }
+    if (t === T.SIGN) {
+      var s = SIGNS[key];
+      if (s === "practice") {
+        await narrate("\u{1F4CB} The Practice Board! Practice anything you like and earn \u2B50 stars.");
+        hideDialog();
+        await openPractice();
+        return;
+      }
+      var txt = {
+        garden: "The Great Garden of Hopewell. Plant the nine seeds and see what grows!",
+        bridge: flag("bridgeFixed") ? "West: Whispering Woods. East: Hopewell Village." : "BRIDGE CLOSED for repairs! Ask Ezra the builder.",
+        woods: "Whispering Woods. North: Firefly Glade. South: Barnaby's Cabin and Mirror Lake.",
+        orchard: "Apple Orchard. Please share!",
+        tower: "The Bell Tower. Clocks fixed by Tobias."
+      }[s] || "The sign is too faded to read.";
+      await narrate("\u{1F4DC} " + txt);
+      return;
+    }
+    if (t === T.DOOR) {
+      var h = null;
+      for (var k = 0; k < houses.length; k++) if (houses[k].doorX === x && houses[k].doorY === y) h = houses[k];
+      var msg = { Home: "This is your home! There's an adventure waiting outside.", Ruth: "Grandma Ruth's cottage smells like cinnamon. She's out in the garden.", "Bell Tower": "Tick... tock... tick... tock...", Library: "The library is quiet. Lena is right outside.", Bakery: "Mmm, fresh bread! Mae is out front.", Inn: "The Hopewell Inn. A cozy place to rest.", Shop: "Silas's Shop. Hats, ribbons, and honey!", Barnaby: "A little wooden cabin with flower boxes." }[h ? h.name : ""] || "Knock, knock!";
+      await narrate(msg);
+      return;
+    }
+    if (t === T.FOUNTAIN) {
+      await narrate("The fountain sparkles in the sunshine. Splash!");
+      return;
+    }
+    if (t === T.BROKEN) {
+      await narrate("The bridge is broken! Ezra the builder might be able to fix it.");
+      return;
+    }
+    if (t === T.BLOCK) {
+      await narrate(["The Great Tree is bare and gray. It needs the nine seeds.", "The Great Tree has tiny buds!", "The Great Tree is green and growing!", "The Great Tree is blooming with all nine fruits! It is very good."][treeStage()]);
+      return;
+    }
+    if (t === T.APPLE) {
+      await narrate("A tree full of red apples! \u{1F34E}");
+      return;
+    }
+    if (t === T.BED) {
+      await narrate("Mr. Barnaby's flowers are beautiful. Better not step on them!");
+      return;
+    }
+  }
+  async function interactCreature(cr) {
+    if (cr.id === "lostSheep") return TALK.lostSheep();
+    Game.heart(cr.x, cr.y);
+    if (cr.kind === "sheep") {
+      Sound.tap();
+      await narrate(pick(["Baa!", "Baaaa! The sheep is soft and fluffy.", "The sheep munches some grass."]));
+    } else if (cr.kind === "chicken") {
+      await narrate(pick(["Bawk bawk!", "The chicken pecks at some seeds.", "Cluck!"]));
+    } else if (cr.kind === "cat") {
+      await narrate(pick(["Purrrr... The cat loves being petted.", "Mew!", "The cat stretches in the sun."]));
+    }
+  }
+  async function endingScene() {
+    hideDialog();
+    Game.gather();
+    Sound.bloom();
+    Game.confetti();
+    await wait(1200);
+    await narrate("The ground rumbles... the branches stretch... and the Great Tree BLOOMS with all nine fruits!");
+    var ruth = NPC_BY_ID.ruth;
+    await say(ruth, "Oh, {name}! Look at it! The Great Tree is more beautiful than ever!");
+    await say(ruth, 'The Bible says a person who loves God is "like a tree planted by the streams of water, that produces its fruit in its season." (Psalm 1:3)');
+    await say(ruth, "You showed love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.");
+    await say(ruth, "That good fruit grew in YOU, and now the whole valley is blessed!");
+    await say(NPC_BY_ID.miriam, "Let's sing our song for the celebration!");
+    hideDialog();
+    var d = Sound.song() || 4;
+    Game.notes(30, 22, d);
+    await wait(d * 1e3 + 300);
+    setFlag("ending");
+    var total = 0, right = 0;
+    for (var k in S.stats) {
+      total += S.stats[k].a;
+      right += S.stats[k].c;
+    }
+    var card = openModal("seed");
+    card.innerHTML = '<div class="seedreveal"><div class="glow">\u{1F333}</div><h2>The End... for now!</h2><p>' + esc(S.name) + ' planted all nine seeds and brought the Great Tree back to life!</p><p class="big">' + FRUITS.map(function(f) {
+      return f.emoji;
+    }).join(" ") + "</p><p>You answered <b>" + right + "</b> questions right on the first try and earned <b>\u2B50 " + S.stars + '</b> stars.</p><p class="small">Keep exploring! Find every Star Gem, buy hats from Silas, and practice at the Practice Board.</p><button class="btn big ok">Keep playing!</button></div>';
+    Voice.speak("The End, for now! You brought the Great Tree back to life!");
+    await new Promise(function(res) {
+      onPress(card.querySelector(".ok"), function() {
+        closeModal();
+        res();
+      });
+    });
+    Game.ungather();
+  }
+  async function introScene() {
+    await narrate('Long ago, God made a beautiful world. "God saw everything that he had made, and, behold, it was very good." (Genesis 1:31)');
+    await narrate("In the little valley of Hopewell, the Great Tree used to bloom with nine wonderful fruits.");
+    await narrate("But now its branches are bare, and Grandma Ruth needs your help, {name}!");
+    await narrate("Tap the ground to walk, or use the arrow buttons. Tap a person to talk. Find Grandma Ruth in the village garden!");
+  }
+  var Game = /* @__PURE__ */ (function() {
+    var view, vc, mapCv, mc, scale = 3, VW = 320, VH = 240;
+    var player = { x: 24, y: 16, fx: 0, fy: 0, moving: false, tx: 0, ty: 0, dir: "down", frame: 0, animT: 0 };
+    var path = [], pendingInteract = null, heldDir = null, keyDir = null;
+    var camX = 0, camY = 0, time = 0, lastTs = 0, lastRegion = "", running = false;
+    var particles = [], trail = [], tapMark = null, gathered = null;
+    var SPEED = 78;
+    var butterflies = [];
+    function init() {
+      view = $("view");
+      vc = view.getContext("2d");
+      buildMap();
+      mapCv = newCanvas(MAP_W * TILE, MAP_H * TILE);
+      mc = mapCv.getContext("2d");
+      renderMap();
+      resize();
+      window.addEventListener("resize", resize);
+      window.addEventListener("orientationchange", function() {
+        setTimeout(resize, 300);
+      });
+      setupInput();
+      for (var i = 0; i < 7; i++) butterflies.push({ x: (42 + Math.random() * 14) * TILE, y: (4 + Math.random() * 30) * TILE, ph: Math.random() * 6, col: pick(["#ffd93b", "#ff8fc8", "#ffffff", "#9ad4f5"]) });
+      for (var j = 0; j < 4; j++) butterflies.push({ x: (5 + Math.random() * 9) * TILE, y: (5 + Math.random() * 6) * TILE, ph: Math.random() * 6, col: "#ffe27a", glade: true });
+    }
+    function renderMap() {
+      for (var y = 0; y < MAP_H; y++) for (var x = 0; x < MAP_W; x++) drawTile(mc, tget(x, y), x * TILE, y * TILE, x, y, tileQuery);
+    }
+    function renderArea(x0, y0, x1, y1) {
+      for (var y = Math.max(0, y0); y <= Math.min(MAP_H - 1, y1); y++) for (var x = Math.max(0, x0); x <= Math.min(MAP_W - 1, x1); x++) drawTile(mc, tget(x, y), x * TILE, y * TILE, x, y, tileQuery);
+    }
+    function resize() {
+      var W = window.innerWidth, H = window.innerHeight;
+      scale = Math.max(2, Math.floor(Math.min(W, H) / 220));
+      if (Math.max(W, H) / scale > 480) scale++;
+      VW = Math.ceil(W / scale);
+      VH = Math.ceil(H / scale);
+      view.width = VW;
+      view.height = VH;
+      view.style.width = VW * scale + "px";
+      view.style.height = VH * scale + "px";
+      noSmooth(vc);
+    }
+    function start(isNew) {
+      running = true;
+      player.x = S.px;
+      player.y = S.py;
+      player.dir = S.dir || "down";
+      player.fx = player.x * TILE;
+      player.fy = player.y * TILE;
+      if (flag("bridgeFixed")) {
+        for (var x = POI.bridgeX0; x <= POI.bridgeX1; x++) tset(x, POI.bridgeY, T.BRIDGE);
+        renderArea(POI.bridgeX0 - 1, POI.bridgeY - 1, POI.bridgeX1 + 1, POI.bridgeY + 1);
+      }
+      if (flag("innPaid")) placeTravelerAtInn();
+      spawnCreatures();
+      $("hud").className = "show";
+      $("controls").className = "show";
+      updateHUD();
+      lastRegion = regionAt(player.x, player.y);
+      if (!lastTs) requestAnimationFrame(loop);
+      if (isNew) runScript(introScene);
+      else banner(lastRegion);
+    }
+    function setupInput() {
+      var dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+      var pads = document.querySelectorAll("#dpad button");
+      for (var i = 0; i < pads.length; i++) (function(b) {
+        var d = b.getAttribute("data-d");
+        onPress(b, function() {
+          if (UI.advance && !UI.busy) return;
+          heldDir = d;
+          path = [];
+          pendingInteract = null;
+          b.className = "on";
+        }, function() {
+          if (heldDir === d) heldDir = null;
+          b.className = "";
+        });
+      })(pads[i]);
+      onPress($("abtn"), function() {
+        pressA();
+      });
+      onPress($("dialog"), function() {
+        if (UI.advance) UI.advance();
+      });
+      onPress($("dspeak"), function(e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (UI.lastSpeech) Voice.speak(UI.lastSpeech, true);
+      });
+      $("dspeak").addEventListener("touchstart", function(e) {
+        e.stopPropagation();
+      }, { passive: true });
+      onPress($("btnJournal"), function() {
+        Sound.tap();
+        openJournal();
+      });
+      onPress($("btnParent"), function() {
+        Sound.tap();
+        openParentGate();
+      });
+      view.addEventListener("touchstart", function(e) {
+        e.preventDefault();
+        firstGesture();
+        var t = e.changedTouches[0];
+        tapScreen(t.clientX, t.clientY);
+      }, { passive: false });
+      view.addEventListener("mousedown", function(e) {
+        firstGesture();
+        tapScreen(e.clientX, e.clientY);
+      });
+      var keys = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+      document.addEventListener("keydown", function(e) {
+        if (e.target && e.target.tagName === "INPUT") return;
+        firstGesture();
+        if (keys[e.key]) {
+          keyDir = keys[e.key];
+          path = [];
+          pendingInteract = null;
+          e.preventDefault();
+        }
+        if (e.key === " " || e.key === "Enter") {
+          pressA();
+          e.preventDefault();
+        }
+        if (e.key === "j" || e.key === "J") openJournal();
+      });
+      document.addEventListener("keyup", function(e) {
+        if (keys[e.key] === keyDir) keyDir = null;
+      });
+      document.addEventListener("touchmove", function(e) {
+        var m = $("mcard");
+        if (m && m.contains(e.target)) return;
+        e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("gesturestart", function(e) {
+        e.preventDefault();
+      });
+    }
+    function pressA() {
+      if (UI.advance) {
+        UI.advance();
+        return;
+      }
+      if (UI.busy || modalOpen()) return;
+      var d = dirVec(player.dir);
+      tryInteract(player.x + d[0], player.y + d[1]);
+    }
+    function dirVec(d) {
+      return d === "up" ? [0, -1] : d === "down" ? [0, 1] : d === "left" ? [-1, 0] : [1, 0];
+    }
+    function tapScreen(cx, cy) {
+      if (UI.advance) {
+        UI.advance();
+        return;
+      }
+      if (UI.busy || modalOpen() || !running) return;
+      var r = view.getBoundingClientRect();
+      var wx = (cx - r.left) / scale + camX, wy = (cy - r.top) / scale + camY;
+      var tx = Math.floor(wx / TILE), ty = Math.floor(wy / TILE);
+      var target = npcAt(tx, ty) || npcAt(tx, ty + 1);
+      if (target && !npcAt(tx, ty)) ty = ty + 1;
+      var cr = creatureAt(tx, ty);
+      var interactable = target || cr || isInteractTile(tx, ty);
+      if (tx === player.x && ty === player.y) return;
+      var p = findPath(player.x, player.y, tx, ty);
+      if (p === null) {
+        tapMark = { x: tx, y: ty, t: 0.5, bad: true };
+        return;
+      }
+      path = p;
+      pendingInteract = interactable ? { x: tx, y: ty } : null;
+      tapMark = { x: tx, y: ty, t: 0.6 };
+      if (!path.length && pendingInteract) arrive();
+    }
+    function isInteractTile(x, y) {
+      var t = tget(x, y);
+      return t === T.SIGN || t === T.PLOT || t === T.DOOR || t === T.FOUNTAIN || t === T.BROKEN || t === T.BLOCK || t === T.BED || t === T.APPLE;
+    }
+    function creatureAt(x, y) {
+      for (var i = 0; i < creatures.length; i++) if (creatures[i].x === x && creatures[i].y === y) return creatures[i];
+      return null;
+    }
+    function faceToward(x, y) {
+      var dx = x - player.x, dy = y - player.y;
+      if (Math.abs(dx) > Math.abs(dy)) player.dir = dx > 0 ? "right" : "left";
+      else if (dy !== 0) player.dir = dy > 0 ? "down" : "up";
+    }
+    function arrive() {
+      var pi = pendingInteract;
+      pendingInteract = null;
+      if (!pi) return;
+      if (Math.abs(pi.x - player.x) + Math.abs(pi.y - player.y) > 1) return;
+      faceToward(pi.x, pi.y);
+      tryInteract(pi.x, pi.y);
+    }
+    function tryInteract(x, y) {
+      var n = npcAt(x, y);
+      if (n) {
+        var dx = player.x - n.x, dy = player.y - n.y;
+        if (!n.look.lying) n.dir = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? "right" : "left" : dy > 0 ? "down" : "up";
+        var fn = TALK[n.id];
+        if (fn) runScript(function() {
+          return fn(n);
+        });
+        return;
+      }
+      var cr = creatureAt(x, y);
+      if (cr) {
+        runScript(function() {
+          return interactCreature(cr);
+        });
+        return;
+      }
+      if (isInteractTile(x, y)) runScript(function() {
+        return interactTile(x, y);
+      });
+    }
+    function stopMoving() {
+      path = [];
+      heldDir = null;
+      keyDir = null;
+      pendingInteract = null;
+      var pads = document.querySelectorAll("#dpad button");
+      for (var i = 0; i < pads.length; i++) pads[i].className = "";
+    }
+    function update(dt) {
+      time += dt;
+      if (S) S.playTime += dt;
+      if (player.moving) {
+        var tx = player.tx * TILE, ty = player.ty * TILE, step = SPEED * dt;
+        var dx = tx - player.fx, dy = ty - player.fy;
+        if (Math.abs(dx) <= step && Math.abs(dy) <= step) {
+          player.fx = tx;
+          player.fy = ty;
+          player.moving = false;
+          player.x = player.tx;
+          player.y = player.ty;
+          onStep();
+        } else {
+          player.fx += Math.sign(dx) * Math.min(step, Math.abs(dx));
+          player.fy += Math.sign(dy) * Math.min(step, Math.abs(dy));
+        }
+        player.animT += dt;
+        if (player.animT > 0.14) {
+          player.animT = 0;
+          player.frame ^= 1;
+        }
+      }
+      if (!player.moving && !UI.busy && !modalOpen()) {
+        var want = heldDir || keyDir;
+        if (want) {
+          path = [];
+          pendingInteract = null;
+          var v = dirVec(want);
+          player.dir = want;
+          if (walkable(player.x + v[0], player.y + v[1])) beginStep(player.x + v[0], player.y + v[1]);
+        } else if (path.length) {
+          var nx = path[0];
+          if (walkable(nx.x, nx.y)) {
+            path.shift();
+            faceToward(nx.x, nx.y);
+            beginStep(nx.x, nx.y);
+          } else {
+            path = [];
+          }
+        } else if (pendingInteract) arrive();
+        else player.frame = 0;
+      }
+      for (var i = 0; i < creatures.length; i++) updateCreature(creatures[i], dt);
+      for (var p = particles.length - 1; p >= 0; p--) {
+        var q = particles[p];
+        q.life -= dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        q.vy += (q.g || 0) * dt;
+        if (q.life <= 0) particles.splice(p, 1);
+      }
+      if (tapMark) {
+        tapMark.t -= dt;
+        if (tapMark.t <= 0) tapMark = null;
+      }
+      if (Math.random() < dt * 2) {
+        for (var g = 0; g < GEMS.length; g++) if (!S.gems[g] && Math.random() < 0.3) particles.push({ x: GEMS[g].x * TILE + 8 + (Math.random() - 0.5) * 12, y: GEMS[g].y * TILE + 4 + (Math.random() - 0.5) * 10, vx: 0, vy: -6, life: 0.6, col: "#ffffff", size: 1 });
+      }
+    }
+    function beginStep(x, y) {
+      player.tx = x;
+      player.ty = y;
+      player.moving = true;
+      trail.unshift({ x: player.x, y: player.y });
+      if (trail.length > 4) trail.pop();
+      var sheep = followerSheep();
+      if (sheep) {
+        var t = trail[0];
+        sheep.tx = t.x;
+        sheep.ty = t.y;
+        sheep.moving = true;
+        sheep.dir = t.x < sheep.x ? "left" : t.x > sheep.x ? "right" : sheep.dir;
+      }
+    }
+    function onStep() {
+      S.px = player.x;
+      S.py = player.y;
+      S.dir = player.dir;
+      for (var g = 0; g < GEMS.length; g++) if (!S.gems[g] && GEMS[g].x === player.x && GEMS[g].y === player.y) collectGem(g);
+      if (!flag("pouchFound") && player.x === POI.pouch.x && player.y === POI.pouch.y) {
+        stopMoving();
+        runScript(TALK.pouch);
+      }
+      var reg = regionAt(player.x, player.y);
+      if (reg !== lastRegion) {
+        lastRegion = reg;
+        banner(reg);
+      }
+      if (Math.random() < 0.02) saveGame();
+    }
+    function collectGem(g) {
+      S.gems[g] = true;
+      S.stars += 2;
+      saveGame();
+      updateHUD();
+      Sound.gem();
+      burst(GEMS[g].x, GEMS[g].y, "#7be3ff");
+      var n = 0;
+      for (var k in S.gems) if (S.gems[k]) n++;
+      stopMoving();
+      runScript(function() {
+        return narrate("\u{1F48E} You found a Star Gem! (" + n + " of " + GEMS.length + ") +2 \u2B50<br>" + GEMS[g].fact);
+      });
+    }
+    function followerSheep() {
+      for (var i = 0; i < creatures.length; i++) if (creatures[i].following) return creatures[i];
+      return null;
+    }
+    function updateCreature(c, dt) {
+      if (c.moving) {
+        var tx = c.tx * TILE, ty = c.ty * TILE, sp = (c.following ? SPEED : 26) * dt;
+        var dx = tx - c.fx, dy = ty - c.fy;
+        if (Math.abs(dx) <= sp && Math.abs(dy) <= sp) {
+          c.fx = tx;
+          c.fy = ty;
+          c.x = c.tx;
+          c.y = c.ty;
+          c.moving = false;
+        } else {
+          c.fx += Math.sign(dx) * Math.min(sp, Math.abs(dx));
+          c.fy += Math.sign(dy) * Math.min(sp, Math.abs(dy));
+        }
+        c.frame += dt * 6;
+        return;
+      }
+      if (c.following || !c.bounds) return;
+      c.timer -= dt;
+      if (c.timer <= 0) {
+        c.timer = 1 + Math.random() * 3;
+        var dirs = [[1, 0, "right"], [-1, 0, "left"], [0, 1, "down"], [0, -1, "up"]], d = pick(dirs);
+        var nx = c.x + d[0], ny = c.y + d[1], b = c.bounds;
+        if (nx >= b.x0 && nx <= b.x1 && ny >= b.y0 && ny <= b.y1 && walkable(nx, ny) && !(nx === player.x && ny === player.y) && !creatureAt(nx, ny)) {
+          c.tx = nx;
+          c.ty = ny;
+          c.moving = true;
+          if (d[2] === "left" || d[2] === "right") c.dir = d[2];
+        }
+      }
+    }
+    function render() {
+      var pcx = player.fx + 8, pcy = player.fy + 8;
+      camX = Math.round(clamp(pcx - VW / 2, 0, Math.max(0, MAP_W * TILE - VW)));
+      camY = Math.round(clamp(pcy - VH / 2, 0, Math.max(0, MAP_H * TILE - VH)));
+      if (MAP_W * TILE < VW) camX = -Math.floor((VW - MAP_W * TILE) / 2);
+      if (MAP_H * TILE < VH) camY = -Math.floor((VH - MAP_H * TILE) / 2);
+      vc.fillStyle = "#2f7a2e";
+      vc.fillRect(0, 0, VW, VH);
+      var sx = Math.max(0, camX), sy = Math.max(0, camY);
+      var sw = Math.min(VW, MAP_W * TILE - sx), sh = Math.min(VH, MAP_H * TILE - sy);
+      vc.drawImage(mapCv, sx, sy, sw, sh, sx - camX, sy - camY, sw, sh);
+      var x0 = Math.floor(camX / TILE), y0 = Math.floor(camY / TILE), x1 = x0 + Math.ceil(VW / TILE) + 1, y1 = y0 + Math.ceil(VH / TILE) + 1;
+      vc.fillStyle = "rgba(255,255,255,0.75)";
+      for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) {
+        var t = tget(tx, ty);
+        if (t === T.WATER) {
+          var ph = (time * 0.9 + h2(tx, ty) * 6) % 3;
+          if (ph < 0.5) vc.fillRect(tx * TILE - camX + 3 + Math.floor(h2(ty, tx) * 8), ty * TILE - camY + 3 + Math.floor(h2(tx + 3, ty) * 9), 2, 1);
+        } else if (t === T.FOUNTAIN) {
+          var f = Math.floor(time * 6) % 3;
+          vc.fillRect(tx * TILE - camX + 5 + f * 2, ty * TILE - camY + 2 + f, 1, 1);
+          vc.fillRect(tx * TILE - camX + 10 - f, ty * TILE - camY + 3 + f, 1, 1);
+        }
+      }
+      var list = [], i;
+      for (i = 0; i < POI.plots.length; i++) if (S.planted[FRUITS[i].id]) list.push({ y: POI.plots[i][1] * TILE, img: fruitBushSprite(i), x: POI.plots[i][0] * TILE, top: POI.plots[i][1] * TILE - 3 });
+      list.push({ y: (POI.treeY + 2) * TILE + 15, img: greatTreeSprite(treeStage()), x: POI.treeX * TILE, top: POI.treeY * TILE - 16 });
+      for (i = 0; i < GEMS.length; i++) if (!S.gems[i]) list.push({ y: GEMS[i].y * TILE, img: gemSprite(), x: GEMS[i].x * TILE, top: GEMS[i].y * TILE + Math.round(Math.sin(time * 3 + i) * 2) - 2 });
+      if (!flag("pouchFound")) list.push({ y: POI.pouch.y * TILE, img: pouchSprite(), x: POI.pouch.x * TILE, top: POI.pouch.y * TILE });
+      for (i = 0; i < NPCS.length; i++) {
+        var n = NPCS[i];
+        if (n.hidden) continue;
+        var fr = n.id === "miriam" || n.id === "benny" ? Math.floor(time * 2 + i) % 2 : 0;
+        list.push({ y: n.y * TILE + 1, img: personSprite(n.look, n.dir, fr), x: n.x * TILE, top: n.y * TILE - (n.look.lying ? 2 : 4) });
+      }
+      for (i = 0; i < creatures.length; i++) {
+        var c = creatures[i], img;
+        var fr2 = c.moving ? Math.floor(c.frame) % 2 : 0;
+        if (c.kind === "sheep") img = sheepSprite(c.dir === "up" || c.dir === "down" ? "left" : c.dir, fr2, c.lost);
+        else if (c.kind === "chicken") img = chickenSprite(c.dir === "right" ? "right" : "left", fr2);
+        else img = catSprite(Math.floor(time * 2) % 2);
+        list.push({ y: c.fy, img, x: c.fx, top: c.fy - 1 });
+      }
+      var pl = playerLook();
+      list.push({ y: player.fy + 2, img: personSprite(pl, player.dir, player.moving ? player.frame : 0), x: player.fx, top: player.fy - 4 });
+      list.sort(function(a, b) {
+        return a.y - b.y;
+      });
+      for (i = 0; i < list.length; i++) {
+        var d = list[i];
+        if (d.x - camX < -64 || d.x - camX > VW + 16 || d.top - camY < -80 || d.top - camY > VH + 16) continue;
+        vc.drawImage(d.img, Math.round(d.x - camX), Math.round(d.top - camY));
+      }
+      for (i = 0; i < NPCS.length; i++) {
+        var nn = NPCS[i];
+        if (nn.hidden) continue;
+        var ind = npcIndicator(nn);
+        if (!ind) continue;
+        var bx = nn.x * TILE - camX + 4, by = nn.y * TILE - camY - 14 + Math.round(Math.sin(time * 4 + i) * 1.5);
+        if (nn.look.lying) by += 6;
+        if (ind === "!") {
+          vc.fillStyle = "#2a2222";
+          vc.fillRect(bx, by, 9, 10);
+          vc.fillStyle = "#ffd93b";
+          vc.fillRect(bx + 1, by + 1, 7, 8);
+          vc.fillStyle = "#2a2222";
+          vc.fillRect(bx + 4, by + 2, 1, 4);
+          vc.fillRect(bx + 4, by + 7, 1, 1);
+          vc.fillRect(bx + 3, by + 10, 3, 1);
+        } else {
+          vc.fillStyle = "#2a2222";
+          vc.fillRect(bx, by + 1, 9, 7);
+          vc.fillStyle = "#ffffff";
+          vc.fillRect(bx + 1, by + 2, 7, 5);
+          vc.fillStyle = "#2a2222";
+          vc.fillRect(bx + 2, by + 4, 1, 1);
+          vc.fillRect(bx + 4, by + 4, 1, 1);
+          vc.fillRect(bx + 6, by + 4, 1, 1);
+        }
+      }
+      for (i = 0; i < butterflies.length; i++) {
+        var bf = butterflies[i];
+        bf.ph += 0.05;
+        bf.x += Math.cos(bf.ph * 0.7) * 0.4;
+        bf.y += Math.sin(bf.ph * 0.5) * 0.3;
+        var bxx = Math.round(bf.x - camX), byy = Math.round(bf.y - camY);
+        if (bxx < -4 || bxx > VW || byy < -4 || byy > VH) continue;
+        if (bf.glade) {
+          vc.fillStyle = "rgba(255,240,120," + (0.4 + 0.4 * Math.sin(bf.ph * 3)) + ")";
+          vc.fillRect(bxx - 1, byy - 1, 3, 3);
+          vc.fillStyle = "#fff6b0";
+          vc.fillRect(bxx, byy, 1, 1);
+        } else {
+          vc.fillStyle = bf.col;
+          var flap = Math.floor(bf.ph * 4) % 2;
+          vc.fillRect(bxx - 2, byy - flap, 2, 2);
+          vc.fillRect(bxx + 1, byy - flap, 2, 2);
+          vc.fillStyle = "#333";
+          vc.fillRect(bxx, byy, 1, 2);
+        }
+      }
+      for (i = 0; i < particles.length; i++) {
+        var q = particles[i];
+        vc.globalAlpha = Math.min(1, q.life * 2);
+        if (q.heart) {
+          vc.fillStyle = "#ff4f7a";
+          var hx = Math.round(q.x - camX), hy = Math.round(q.y - camY);
+          vc.fillRect(hx, hy, 2, 2);
+          vc.fillRect(hx + 3, hy, 2, 2);
+          vc.fillRect(hx, hy + 1, 5, 2);
+          vc.fillRect(hx + 1, hy + 3, 3, 1);
+          vc.fillRect(hx + 2, hy + 4, 1, 1);
+        } else if (q.note) {
+          vc.fillStyle = q.col;
+          var nx2 = Math.round(q.x - camX), ny2 = Math.round(q.y - camY);
+          vc.fillRect(nx2, ny2, 3, 2);
+          vc.fillRect(nx2 + 2, ny2 - 5, 1, 6);
+          vc.fillRect(nx2 + 2, ny2 - 5, 3, 1);
+        } else {
+          vc.fillStyle = q.col;
+          vc.fillRect(Math.round(q.x - camX), Math.round(q.y - camY), q.size || 2, q.size || 2);
+        }
+      }
+      vc.globalAlpha = 1;
+      if (tapMark) {
+        vc.strokeStyle = tapMark.bad ? "rgba(224,72,72,0.9)" : "rgba(255,255,255,0.9)";
+        vc.lineWidth = 1;
+        var s = 3 + (0.6 - tapMark.t) * 8;
+        vc.strokeRect(Math.round(tapMark.x * TILE - camX + 8 - s) + 0.5, Math.round(tapMark.y * TILE - camY + 8 - s) + 0.5, s * 2, s * 2);
+      }
+    }
+    function loop(ts) {
+      requestAnimationFrame(loop);
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(0.05, (ts - lastTs) / 1e3);
+      lastTs = ts;
+      if (!running) return;
+      var fireflyOpen = modalOpen() && $("mcard").className.indexOf("firefly") >= 0;
+      if (!fireflyOpen) {
+        update(dt);
+        render();
+      }
+    }
+    function burst(tx, ty, col) {
+      for (var i = 0; i < 26; i++) {
+        var a = Math.random() * Math.PI * 2, sp = 20 + Math.random() * 50;
+        particles.push({ x: tx * TILE + 8, y: ty * TILE + 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, g: 60, life: 0.8 + Math.random() * 0.6, col: i % 3 ? col : "#ffffff" });
+      }
+    }
+    function heart(tx, ty) {
+      particles.push({ x: tx * TILE + 5, y: ty * TILE - 2, vx: 0, vy: -12, life: 1.2, heart: true });
+    }
+    function notes(tx, ty, dur) {
+      var cols = ["#ff5fa2", "#3d7be0", "#ffcf3b", "#3cb371"], n = Math.ceil(dur * 3);
+      for (var i = 0; i < n; i++) (function(k) {
+        setTimeout(function() {
+          particles.push({ x: tx * TILE + 4 + (Math.random() - 0.5) * 20, y: ty * TILE, vx: (Math.random() - 0.5) * 10, vy: -14, life: 1.6, note: true, col: cols[k % 4] });
+        }, k * 330);
+      })(i);
+    }
+    function confetti() {
+      var cx = (POI.treeX + 1.5) * TILE;
+      for (var i = 0; i < 120; i++) particles.push({ x: cx + (Math.random() - 0.5) * 200, y: POI.treeY * TILE - 40 - Math.random() * 60, vx: (Math.random() - 0.5) * 20, vy: 10 + Math.random() * 30, g: 8, life: 3 + Math.random() * 2, col: FRUITS[i % 9].color, size: 2 });
+    }
+    function fixBridge() {
+      setFlag("bridgeFixed");
+      for (var x = POI.bridgeX0; x <= POI.bridgeX1; x++) {
+        tset(x, POI.bridgeY, T.BRIDGE);
+        burst(x, POI.bridgeY, "#b07a40");
+      }
+      renderArea(POI.bridgeX0 - 1, POI.bridgeY - 1, POI.bridgeX1 + 1, POI.bridgeY + 1);
+      Sound.fanfare();
+    }
+    function placeTravelerAtInn() {
+      var t = NPC_BY_ID.traveler;
+      t.x = 38;
+      t.y = 36;
+      t.dir = "down";
+      t.look.lying = false;
+      t.look.bandage = true;
+    }
+    function moveTraveler() {
+      placeTravelerAtInn();
+      burst(38, 36, "#ffffff");
+    }
+    function sheepFollow() {
+      var s = null;
+      for (var i = 0; i < creatures.length; i++) if (creatures[i].id === "lostSheep") s = creatures[i];
+      if (s) {
+        s.following = true;
+        s.bounds = null;
+        heart(s.x, s.y);
+      }
+    }
+    function returnSheep() {
+      setFlag("sheepFound");
+      S.flags.sheepFollowing = false;
+      saveGame();
+      for (var i = 0; i < creatures.length; i++) if (creatures[i].id === "lostSheep") {
+        var c = creatures[i];
+        c.following = false;
+        c.lost = false;
+        c.id = null;
+        c.bounds = { x0: POI.pen.x0, y0: POI.pen.y0, x1: POI.pen.x1, y1: POI.pen.y1 };
+        c.x = c.tx = POI.pen.x0;
+        c.y = c.ty = 11;
+        c.fx = c.x * TILE;
+        c.fy = c.y * TILE;
+        c.moving = false;
+        burst(c.x, c.y, "#ff8fc8");
+      }
+    }
+    function gather() {
+      gathered = [];
+      var spots = [[27, 18], [27, 20], [28, 22], [32, 22], [33, 21], [33, 18], [26, 22], [34, 22], [29, 23], [31, 23], [26, 25], [35, 25], [30, 27], [28, 27], [32, 27]];
+      var k = 0;
+      for (var i = 0; i < NPCS.length; i++) {
+        var n = NPCS[i];
+        gathered.push({ n, x: n.x, y: n.y, dir: n.dir });
+        if (n.id === "ruth") {
+          n.dir = "down";
+          continue;
+        }
+        while (k < spots.length && (!walkable(spots[k][0], spots[k][1]) || spots[k][0] === player.x && spots[k][1] === player.y)) k++;
+        if (k >= spots.length) break;
+        n.x = spots[k][0];
+        n.y = spots[k][1];
+        n.dir = "up";
+        k++;
+      }
+    }
+    function ungather() {
+      if (!gathered) return;
+      for (var i = 0; i < gathered.length; i++) {
+        var g = gathered[i];
+        g.n.x = g.x;
+        g.n.y = g.y;
+        g.n.dir = g.dir;
+      }
+      gathered = null;
+      if (flag("innPaid")) placeTravelerAtInn();
+    }
+    return {
+      init,
+      start,
+      stopMoving,
+      burst,
+      heart,
+      notes,
+      confetti,
+      fixBridge,
+      moveTraveler,
+      sheepFollow,
+      returnSheep,
+      gather,
+      ungather,
+      _debug: function() {
+        return { player, camX, camY, VW, VH, scale };
+      },
+      _teleport: function(x, y) {
+        player.x = player.tx = x;
+        player.y = player.ty = y;
+        player.fx = x * TILE;
+        player.fy = y * TILE;
+        player.moving = false;
+        S.px = x;
+        S.py = y;
+      }
+    };
+  })();
+  window.__SK = { greatTreeSprite, Game, findPath, NPCS, GEMS, POI, TALK, getS: function() {
+    return S;
+  }, setS: function(v) {
+    S = v;
+  }, newState, tget, walkable, GEN, UI, creatures: function() {
+    return creatures;
+  } };
+  window.addEventListener("load", function() {
+    Game.init();
+    showTitle();
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      try {
+        navigator.serviceWorker.register("sw.js").catch(function() {
+        });
+      } catch (e) {
+      }
+    }
+    document.addEventListener("visibilitychange", function() {
+      if (document.hidden) {
+        saveGame();
+        Voice.stop();
+      }
+    });
+  });
+})();
+
+</script>
+</body>
+</html>

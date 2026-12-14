@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Seedkeeper</title>
+<meta name="claude:search" content="A top-down pixel-art adventure game for kids in 2nd and 3rd grade. Players explore a village, meadow and woods, talk with villagers, and solve math, time, money, reading and spelling challenges to earn the nine Fruit of the Spirit seeds and bring a great tree back to life. Similar to classic educational games like Math Blaster mixed with early Pokemon or Zelda exploration.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seedkeeper">
+<meta name="theme-color" content="#2f7a2e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <div class="pills"><span class="pill" id="hudSeeds">🌱 0/9</span><span class="pill" id="hudGems">💎 0</span><span class="pill" id="hudStars">⭐ 0</span></div>
+  <div class="hudbtns"><button class="btn" id="btnJournal" aria-label="Journal">📖</button><button class="btn" id="btnParent" aria-label="Grown-ups">⚙️</button></div>
+</div>
+
+<div id="controls">
+  <div id="dpad"><button data-d="up" aria-label="Up">▲</button><button data-d="left" aria-label="Left">◀</button><button data-d="right" aria-label="Right">▶</button><button data-d="down" aria-label="Down">▼</button></div>
+  <button id="abtn" aria-label="Talk">💬</button>
+</div>
+
+<div id="banner"></div>
+<div id="toast"></div>
+
+<div id="dialog">
+  <canvas id="portrait" width="16" height="18"></canvas>
+  <div id="dname"></div>
+  <div id="dtext"></div>
+  <div id="dchoices"></div>
+  <button id="dspeak" aria-label="Read aloud">🔊</button>
+  <div id="dnext">▼</div>
+</div>
+
+<div id="modal"><div id="mcard" class="card"></div></div>
+
+<div id="title">
+  <h1>Seedkeeper</h1>
+  <div class="sub">An adventure in the Valley of Hopewell</div>
+  <canvas id="titleTree" width="48" height="64"></canvas>
+  <div id="titleButtons"></div>
+  <div class="foot">Learn · Explore · Grow the Fruit of the Spirit</div>
+</div>
+
+<script>
+/*JS*/
+</script>
+</body>
+</html>
