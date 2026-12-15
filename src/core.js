@@ -37,6 +37,9 @@ function newState() {
     stars: 0,
     stats: {},
     bookmarks: 0,
+    level: 'valley',
+    prog: {},
+    follower: null,
     playTime: 0,
     created: Date.now()
   };

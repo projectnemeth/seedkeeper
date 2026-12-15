@@ -97,16 +97,15 @@ function banner(text) {
   if (_bannerT) clearTimeout(_bannerT);
   _bannerT = setTimeout(function () { b.className = ''; }, 2400);
 }
+var CH_ICON = { 1: '🌱', 2: '🏮', 3: '🌾' };
+var CH_NAME = { 1: 'Hopewell Valley', 2: 'Harbor Light', 3: 'Cedar Heights' };
+function curChapter() { return (LV && LV.chapter) || 1; }
 function updateHUD() {
-  var seeds = 0, planted = 0, gems = 0, k;
-  for (k in S.seeds) if (S.seeds[k]) seeds++;
-  for (k in S.planted) if (S.planted[k]) planted++;
-  for (k in S.gems) if (S.gems[k]) gems++;
-  $('hudSeeds').innerHTML = '🌱 ' + (seeds + planted) + '/9';
-  $('hudGems').innerHTML = '💎 ' + gems + '/' + GEMS.length;
+  var ch = curChapter();
+  $('hudSeeds').innerHTML = CH_ICON[ch] + ' ' + chEarnedCount(ch) + '/9';
+  $('hudGems').innerHTML = '💎 ' + gemsFound(ch) + '/' + chapterGems(ch).length;
   $('hudStars').innerHTML = '⭐ ' + S.stars;
 }
-
 function runScript(fn) {
   if (UI.busy) return Promise.resolve();
   UI.busy = true;
@@ -121,12 +120,13 @@ function runScript(fn) {
 }
 
 // ---------- Journal ----------
+function chUnlocked(ch) { return ch === 1 || (ch === 2 && flag('ending')) || (ch === 3 && flag('c2_end')); }
 function openJournal(tab) {
   if (UI.busy) return;
   UI.busy = true;
   Game.stopMoving();
   var card = openModal('journal');
-  card.innerHTML = '<div class="tabs"><button data-t="quests">📜 Quests</button><button data-t="seeds">🌱 Seeds</button><button data-t="map">🗺️ Map</button><button data-t="gems">💎 Gems</button><button class="close">✕</button></div><div class="tabbody"></div>';
+  card.innerHTML = '<div class="tabs"><button data-t="quests">📜 Quests</button><button data-t="seeds">🍎 Fruit</button><button data-t="map">🗺️ Map</button><button data-t="gems">💎 Gems</button><button class="close">✕</button></div><div class="tabbody"></div>';
   var body = card.querySelector('.tabbody');
   function show(t) {
     var btns = card.querySelectorAll('.tabs button[data-t]');
@@ -134,7 +134,7 @@ function openJournal(tab) {
     if (t === 'quests') body.innerHTML = questListHTML();
     if (t === 'seeds') { body.innerHTML = seedsHTML(); wireSeedCards(body); }
     if (t === 'gems') body.innerHTML = gemsHTML();
-    if (t === 'map') { body.innerHTML = '<div class="mapwrap"><canvas id="minimap"></canvas></div><p class="small">⭐ = you &nbsp; ❗ = someone needs help &nbsp; 💬 = in progress</p>'; drawMiniMap($('minimap')); }
+    if (t === 'map') { body.innerHTML = '<h3>' + esc(LV.interior ? (LEVELS[LV.parent].name + ': ' + LV.name) : LV.name) + '</h3><div class="mapwrap"><canvas id="minimap"></canvas></div><p class="small">⭐ = you &nbsp; ❗ = someone needs help &nbsp; 💬 = in progress</p>'; drawMiniMap($('minimap')); }
   }
   var bs = card.querySelectorAll('.tabs button[data-t]');
   for (var i = 0; i < bs.length; i++) (function (b) { onPress(b, function () { Sound.tap(); show(b.getAttribute('data-t')); }); })(bs[i]);
@@ -142,64 +142,84 @@ function openJournal(tab) {
   show(tab || 'quests');
 }
 function questListHTML() {
-  var h = '<h3>Help your neighbors!</h3><ul class="quests">';
-  for (var i = 0; i < QUESTS.length; i++) {
-    var q = QUESTS[i], st = q.status();
+  var ch = curChapter(), list = ch === 1 ? QUESTS : (CH_QUESTS[ch] || []);
+  var word = { 1: 'Seed', 2: 'Lantern', 3: 'Harvest Basket' }[ch];
+  var h = '<h3>Chapter ' + ch + ': ' + CH_NAME[ch] + '</h3><ul class="quests">';
+  for (var i = 0; i < list.length; i++) {
+    var q = list[i], st = q.status();
     var icon = st === 'done' ? '✅' : (st === 'active' ? '💬' : '❗');
-    h += '<li class="' + st + '"><span class="qi">' + icon + '</span><div><b>' + FRUITS[q.fruit].emoji + ' ' + esc(q.title) + '</b><br><span class="small">' + esc(st === 'done' ? 'Done! You earned the Seed of ' + FRUITS[q.fruit].name + '.' : q.hint()) + '</span></div></li>';
+    h += '<li class="' + st + '"><span class="qi">' + icon + '</span><div><b>' + FRUITS[q.fruit].emoji + ' ' + esc(q.title) + '</b><br><span class="small">' + esc(st === 'done' ? 'Done! You earned the ' + word + ' of ' + FRUITS[q.fruit].name + '.' : q.hint()) + '</span></div></li>';
   }
-  h += '</ul>';
-  return h;
+  return h + '</ul>';
 }
+function verseFor(ch, id) { return ch === 1 ? VERSES[id] : (ch === 2 ? VERSES2[id] : VERSES3[id]); }
 function seedsHTML() {
-  var h = '<h3>Fruit of the Spirit</h3><p class="verse">“But the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.” <i>Galatians 5:22-23 (WEB)</i></p><div class="seedgrid">';
-  for (var i = 0; i < FRUITS.length; i++) {
-    var f = FRUITS[i], have = S.seeds[f.id] || S.planted[f.id];
-    h += '<button class="seedcard ' + (have ? 'have' : 'no') + '" data-i="' + i + '"><span class="emo">' + (have ? f.emoji : '❔') + '</span><span>' + f.name + '</span>' + (S.planted[f.id] ? '<span class="tag">planted</span>' : (S.seeds[f.id] ? '<span class="tag go">plant me!</span>' : '')) + '</button>';
+  var h = '<p class="verse">“But the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.” <i>Galatians 5:22-23 (WEB)</i></p>';
+  for (var ch = 1; ch <= 3; ch++) {
+    if (!chUnlocked(ch)) continue;
+    h += '<h3>' + CH_ICON[ch] + ' Chapter ' + ch + ': ' + CH_NAME[ch] + '</h3><div class="seedgrid">';
+    for (var i = 0; i < FRUITS.length; i++) {
+      var f = FRUITS[i], have = chHas(ch, f.id), placed = chPlaced(ch, f.id);
+      h += '<button class="seedcard ' + (have ? 'have' : 'no') + '" data-i="' + i + '" data-c="' + ch + '"><span class="emo">' + (have ? f.emoji : '❔') + '</span><span>' + f.name + '</span>' + (placed ? '<span class="tag">' + ({ 1: 'planted', 2: 'lit', 3: 'on the table' }[ch]) + '</span>' : (have ? '<span class="tag go">' + ({ 1: 'plant me!', 2: 'light me!', 3: 'bring me!' }[ch]) + '</span>' : '')) + '</button>';
+    }
+    h += '</div>';
   }
-  return h + '</div>';
+  return h;
 }
 function wireSeedCards(body) {
   var cards = body.querySelectorAll('.seedcard.have');
   for (var i = 0; i < cards.length; i++) (function (cd) {
     onPress(cd, function () {
-      var f = FRUITS[+cd.getAttribute('data-i')], v = VERSES[f.id];
-      body.innerHTML = '<div class="versecard"><div class="emo big">' + f.emoji + '</div><h3>The Seed of ' + f.name + '</h3><p class="verse">“' + v.text + '”<br><i>' + v.ref + ' (WEB)</i></p><p>' + v.lesson + '</p><button class="btn back">◀ Back</button></div>';
-      Voice.speak('The seed of ' + f.name + '. ' + v.text + ' ' + v.lesson, true);
+      var f = FRUITS[+cd.getAttribute('data-i')], ch = +cd.getAttribute('data-c'), v = verseFor(ch, f.id);
+      var word = { 1: 'Seed', 2: 'Lantern', 3: 'Harvest' }[ch];
+      body.innerHTML = '<div class="versecard"><div class="emo big">' + f.emoji + '</div><h3>The ' + word + ' of ' + f.name + '</h3><p class="verse">“' + v.text + '”<br><i>' + v.ref + ' (WEB)</i></p><p>' + v.lesson + '</p><button class="btn back">◀ Back</button></div>';
+      Voice.speak('The ' + word + ' of ' + f.name + '. ' + v.text + ' ' + v.lesson, true);
       onPress(body.querySelector('.back'), function () { body.innerHTML = seedsHTML(); wireSeedCards(body); Voice.stop(); });
     });
   })(cards[i]);
 }
 function gemsHTML() {
-  var h = '<h3>Star Gems</h3><p class="small">Star Gems are hidden all over the valley. Each one shares a fun fact about God\'s world!</p><ul class="gems">';
-  for (var i = 0; i < GEMS.length; i++) h += '<li>' + (S.gems[i] ? '💎 ' + esc(GEMS[i].fact) : '❔ <span class="small">Not found yet… keep exploring!</span>') + '</li>';
-  return h + '</ul>';
+  var h = '<p class="small">Star Gems are hidden all over, even inside buildings! Each one shares a fun fact about God\'s world.</p>';
+  for (var ch = 1; ch <= 3; ch++) {
+    if (!chUnlocked(ch)) continue;
+    var list = chapterGems(ch);
+    h += '<h3>' + CH_NAME[ch] + ' (' + gemsFound(ch) + '/' + list.length + ')</h3><ul class="gems">';
+    for (var i = 0; i < list.length; i++) h += '<li>' + (S.gems[list[i].key] ? '💎 ' + esc(list[i].gem.fact) : '❔ <span class="small">Not found yet… keep exploring!</span>') + '</li>';
+    h += '</ul>';
+  }
+  return h;
 }
 function drawMiniMap(cv) {
-  var sc = 5;
-  var maxW = Math.min(560, window.innerWidth - 60);
-  sc = Math.max(3, Math.floor(maxW / MAP_W));
+  var maxW = Math.min(560, window.innerWidth - 60), maxH = Math.max(200, window.innerHeight * 0.55);
+  var sc = Math.max(2, Math.min(Math.floor(maxW / MAP_W), Math.floor(maxH / MAP_H)));
   cv.width = MAP_W * sc; cv.height = MAP_H * sc;
   var c = cv.getContext('2d');
   var col = {};
-  col[T.WATER] = '#4aa6e0'; col[T.LILY] = '#4aa6e0'; col[T.BROKEN] = '#4aa6e0'; col[T.SAND] = '#f0dca0'; col[T.PATH] = '#e0c084'; col[T.BRIDGE] = '#b07a40';
-  col[T.TREE] = '#2f7a2e'; col[T.PINE] = '#22603a'; col[T.APPLE] = '#3f8f2e'; col[T.BUSH] = '#4fae46'; col[T.PLAZA] = '#ddd5c4'; col[T.BLOCK] = '#6b4526';
-  col[T.PLOT] = '#7a4e2c'; col[T.FENCE] = '#a06a3a'; col[T.DARK] = '#64a646'; col[T.FOUNTAIN] = '#4aa6e0';
+  col[T.WATER] = '#4aa6e0'; col[T.LILY] = '#4aa6e0'; col[T.BROKEN] = '#4aa6e0'; col[T.DEEP] = '#2f7fc4'; col[T.TIDE] = '#2f7fc4'; col[T.BOAT] = '#2f7fc4'; col[T.FALLS] = '#6cc0ee';
+  col[T.SAND] = '#f0dca0'; col[T.PALM] = '#3f9b3b'; col[T.PATH] = '#e0c084'; col[T.BRIDGE] = '#b07a40'; col[T.DOCK] = '#b98a52'; col[T.NETS] = '#b98a52'; col[T.LANTERN] = '#ffd93b';
+  col[T.TREE] = '#2f7a2e'; col[T.PINE] = '#22603a'; col[T.SPINE] = '#2b6a4a'; col[T.APPLE] = '#3f8f2e'; col[T.BUSH] = '#4fae46'; col[T.PLAZA] = '#ddd5c4'; col[T.BLOCK] = '#6b4526';
+  col[T.PLOT] = '#7a4e2c'; col[T.FENCE] = '#a06a3a'; col[T.DARK] = '#64a646'; col[T.FOUNTAIN] = '#4aa6e0'; col[T.CLIFF] = '#8a7058'; col[T.CAVE] = '#2a2230'; col[T.SNOW] = '#eef4fb';
+  col[T.ICE] = '#bfe2f5'; col[T.SNOWDRIFT] = '#ffffff'; col[T.WHEAT] = '#e8c96a'; col[T.SOIL] = '#8a5a35'; col[T.PUMPKIN] = '#e8761c'; col[T.CAVEF] = '#5a5266'; col[T.CAVEW] = '#2a2432';
+  col[T.CRYST] = '#5ad2ff'; col[T.CDOOR] = '#b98cff'; col[T.LHWALL] = '#d8433a'; col[T.FLOOR] = '#c8955a'; col[T.TILEF] = '#e9e2d0'; col[T.RUG] = '#b83a3a'; col[T.MAT] = '#e8c060';
   for (var y = 0; y < MAP_H; y++) for (var x = 0; x < MAP_W; x++) {
     var t = tget(x, y), cc = col[t];
-    if (!cc) cc = (t >= T.ROOF && t < T.EAVE + 6) ? ROOF_COLORS[(t - T.ROOF) % 10][0] : ((t >= T.WALL && t <= T.SWIN) ? '#f3e4c6' : '#7fc650');
+    if (!cc) cc = (t >= T.ROOF && t < T.EAVE + 6) ? ROOF_COLORS[(t - T.ROOF) % 10][0] : ((t >= T.WALL && t <= T.SWIN) ? '#f3e4c6' : (t >= T.IWALL && t <= T.IWIN ? '#5a3a22' : (SOLID[t] && LV.interior ? '#8a5a2c' : '#7fc650')));
     c.fillStyle = cc; c.fillRect(x * sc, y * sc, sc, sc);
   }
   c.font = 'bold ' + Math.max(10, sc * 2.4) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   for (var i = 0; i < NPCS.length; i++) {
     var n = NPCS[i]; if (n.hidden) continue;
     var st = npcIndicator(n);
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(n.x * sc + sc / 2, n.y * sc + sc / 2, sc * 0.9, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#333'; c.beginPath(); c.arc(n.x * sc + sc / 2, n.y * sc + sc / 2, sc * 0.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(n.x * sc + sc / 2, n.y * sc + sc / 2, Math.max(2, sc * 0.9), 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#333'; c.beginPath(); c.arc(n.x * sc + sc / 2, n.y * sc + sc / 2, Math.max(1, sc * 0.5), 0, Math.PI * 2); c.fill();
     if (st) c.fillText(st === '!' ? '❗' : '💬', n.x * sc + sc / 2, n.y * sc - sc * 1.2);
   }
-  c.fillText('⭐', S.px * sc + sc / 2, S.py * sc + sc / 2);
-  var labels = [['Woods', 8, 18], ['Glade', 9, 4], ['Lake', 9, 38], ['Village', 30, 15.5], ['Market', 33, 39.5], ['Meadow', 50, 4.8], ['Orchard', 51, 24.5], ['Tower', 30, 2.6]];
+  for (var k in DOORS) { var L = LEVELS[DOORS[k]], ind = null; if (!L) continue;
+    for (var j = 0; j < L.npcs.length; j++) { var nn = L.npcs[j]; if (nn.showIf && !nn.showIf()) continue; var s2 = npcIndicator(nn); if (s2 === '!') { ind = '!'; break; } if (s2) ind = s2; }
+    if (ind) { var p = k.split(','); c.fillText(ind === '!' ? '❗' : '💬', +p[0] * sc + sc / 2, +p[1] * sc - sc * 0.8); } }
+  var pp = Game.playerPos();
+  c.fillText('⭐', pp.x * sc + sc / 2, pp.y * sc + sc / 2);
+  var labels = LV.mapLabels || [];
   c.font = 'bold ' + Math.max(9, sc * 1.8) + 'px sans-serif';
   for (var l = 0; l < labels.length; l++) { c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillText(labels[l][0], labels[l][1] * sc + 1, labels[l][2] * sc + 1); c.fillStyle = '#fff'; c.fillText(labels[l][0], labels[l][1] * sc, labels[l][2] * sc); }
 }
@@ -283,7 +303,7 @@ function openShop() {
 function openPractice() {
   return new Promise(function (resolve) {
     var card = openModal('practice');
-    var skills = [['add', '➕ Adding'], ['sub', '➖ Subtracting'], ['mult', '✖️ Multiplying'], ['div', '➗ Dividing'], ['time', '🕐 Telling Time'], ['money', '🪙 Money'], ['frac', '🍕 Fractions'], ['place', '🧱 Place Value'], ['compare', '⚖️ Bigger or Smaller'], ['skip', '🔢 Patterns'], ['rhyme', '🎵 Rhymes'], ['words', '📚 Word Meanings'], ['read', '📖 Story Time'], ['spell', '🔤 Spelling'], ['firefly', '✨ Firefly Catch']];
+    var skills = [['add', '➕ Adding'], ['sub', '➖ Subtracting'], ['mult', '✖️ Multiplying'], ['div', '➗ Dividing'], ['time', '🕐 Telling Time'], ['money', '💰 Money'], ['frac', '🍕 Fractions'], ['place', '💯 Place Value'], ['compare', '⚖️ Bigger or Smaller'], ['skip', '🔢 Patterns'], ['rhyme', '🎵 Rhymes'], ['words', '📚 Word Meanings'], ['read', '📖 Story Time'], ['spell', '🔤 Spelling'], ['firefly', '✨ Firefly Catch'], ['syllable', '👏 Syllables'], ['measure', '📏 Measuring'], ['graph', '📊 Graphs'], ['array', '🔲 Arrays & Area'], ['round', '🎯 Rounding'], ['units', '⏱️ Units'], ['grammar', '✏️ Word Builders'], ['twostep', '📝 Two-Step Problems']];
     var h = '<h2>📋 Practice Board</h2><p>Pick anything to practice. Earn ⭐ stars for Silas\'s hat shop!</p><div class="skillgrid">';
     for (var i = 0; i < skills.length; i++) h += '<button class="btn skill" data-s="' + skills[i][0] + '">' + skills[i][1] + '</button>';
     h += '</div><button class="btn ghost close">Close</button>';
@@ -314,7 +334,8 @@ function showTitle() {
   var box = $('titleButtons');
   box.innerHTML = '';
   if (saved) {
-    var cont = el('button', 'btn big', '▶ Continue (' + esc(saved.name) + ')');
+    var chN = saved.level && LEVELS[saved.level] ? LEVELS[saved.level].chapter : 1;
+    var cont = el('button', 'btn big', '▶ Continue (' + esc(saved.name) + ', Chapter ' + chN + ')');
     onPress(cont, function () { S = saved; t.className = ''; Game.start(false); });
     box.appendChild(cont);
   }

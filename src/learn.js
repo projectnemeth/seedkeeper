@@ -330,7 +330,7 @@ function challenge(opts) {
     function next() {
       if (correct >= need) return finish();
       var lvl = S.grade; if (misses >= 2) lvl = Math.max(1, S.grade - 1);
-      cur = fixed ? fixed.shift() : GEN[opts.skill](lvl);
+      cur = fixed ? fixed.shift() : (opts.genFn ? opts.genFn(lvl) : GEN[opts.skill](lvl));
       window.__SKQ = cur;
       firstAttempt = true; locked = false;
       qEl.innerHTML = cur.q;
@@ -343,7 +343,7 @@ function challenge(opts) {
       ansEl.innerHTML = '';
       ansEl.className = 'ch-answers' + (cur.choices.length === 3 ? ' three' : '');
       cur.choices.forEach(function (ch) {
-        var b = el('button', 'btn answer', cur.isFrac ? fracHTML(ch.split('/')[0], ch.split('/')[1]) : esc(ch));
+        var b = el('button', 'btn answer' + (ch.length > 9 ? ' longtxt' : ''), cur.isFrac && ch.indexOf('/') > 0 ? fracHTML(ch.split('/')[0], ch.split('/')[1]) : esc(ch));
         onPress(b, function () { choose(b, ch); });
         ansEl.appendChild(b);
       });
@@ -483,8 +483,9 @@ function spellChallenge(opts) {
 function fireflyGame(opts) {
   return new Promise(function (resolve) {
     var need = opts.need || 6, caught = 0, oops = 0, firstTries = 0, missThis = false;
+    var theme = opts.theme || 'firefly', TH = { firefly: { title: 'Firefly Catch', what: 'firefly', top: '#0b1640', bot: '#1e3a5f', glow: '255,240,120', core: '#fff6b0' }, bubble: { title: 'Bubble Pop', what: 'bubble', top: '#0a4a7a', bot: '#1d8ab0', glow: '190,240,255', core: '#e8fbff' }, snow: { title: 'Snowflake Catch', what: 'snowflake', top: '#3a5a8a', bot: '#9ab8d8', glow: '255,255,255', core: '#ffffff' } }[theme];
     var card = openModal('challenge firefly');
-    card.innerHTML = '<div class="ch-head"><div class="ch-title">Firefly Catch</div><div class="ch-dots"></div></div>' +
+    card.innerHTML = '<div class="ch-head"><div class="ch-title">' + TH.title + '</div><div class="ch-dots"></div></div>' +
       '<div class="ff-q"></div><div class="ff-wrap"><canvas class="ff"></canvas></div><div class="ch-feedback"></div>' +
       '<div class="ch-foot"><button class="btn small ch-say">🔊 Read it</button><button class="btn small ghost ch-quit">Later</button></div>';
     var qEl = card.querySelector('.ff-q'), cv = card.querySelector('canvas'), fb = card.querySelector('.ch-feedback'), dots = card.querySelector('.ch-dots');
@@ -493,12 +494,13 @@ function fireflyGame(opts) {
     var flies = [], q = null, running = true, last = 0, t0 = 0, stars = [];
     for (var s = 0; s < 40; s++) stars.push([Math.random() * W, Math.random() * H * 0.7, Math.random()]);
     function makeQ() {
-      var g = S.grade, a, b, ans, txt;
+      var g = S.grade + (opts.harder ? 1 : 0), a, b, ans, txt;
       if (g <= 2) { if (Math.random() < 0.5) { a = randInt(3, 15); b = randInt(2, 10); ans = a + b; txt = a + ' + ' + b; } else { a = randInt(8, 20); b = randInt(1, a - 2); ans = a - b; txt = a + ' − ' + b; } }
+      else if (g >= 4) { if (Math.random() < 0.5) { a = randInt(3, 10); b = randInt(3, 10); ans = a * b; txt = a + ' × ' + b; } else { a = randInt(12, 60); b = randInt(8, 39); ans = a + b; txt = a + ' + ' + b; } }
       else { if (Math.random() < 0.6) { a = randInt(2, 9); b = randInt(2, 9); ans = a * b; txt = a + ' × ' + b; } else { b = randInt(2, 9); ans = randInt(2, 9); a = ans * b; txt = a + ' ÷ ' + b; } }
       q = { txt: txt, ans: ans }; missThis = false;
       window.__SKF = { get flies() { return flies; }, get q() { return q; }, cv: cv };
-      qEl.innerHTML = 'Catch the firefly with the answer:<br><span class="big">' + txt + ' = ?</span>';
+      qEl.innerHTML = 'Catch the ' + TH.what + ' with the answer:<br><span class="big">' + txt + ' = ?</span>';
       Voice.speak('Catch ' + txt);
       flies = [];
       var vals = [ans];
@@ -510,10 +512,10 @@ function fireflyGame(opts) {
     function frame(ts) {
       if (!running) return;
       if (!last) last = ts; var dt = Math.min(0.05, (ts - last) / 1000); last = ts; t0 += dt;
-      var grd = c.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#0b1640'); grd.addColorStop(1, '#1e3a5f');
+      var grd = c.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, TH.top); grd.addColorStop(1, TH.bot);
       c.fillStyle = grd; c.fillRect(0, 0, W, H);
       for (var s2 = 0; s2 < stars.length; s2++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.5 * Math.abs(Math.sin(t0 + stars[s2][2] * 6))) + ')'; c.fillRect(stars[s2][0], stars[s2][1], 2, 2); }
-      c.fillStyle = '#163a2a'; c.beginPath(); c.moveTo(0, H); for (var x = 0; x <= W; x += 20) c.lineTo(x, H - 26 - Math.sin(x * 0.05) * 8); c.lineTo(W, H); c.fill();
+      c.fillStyle = theme === 'snow' ? '#eef4fb' : (theme === 'bubble' ? '#e8d8a0' : '#163a2a'); c.beginPath(); c.moveTo(0, H); for (var x = 0; x <= W; x += 20) c.lineTo(x, H - 26 - Math.sin(x * 0.05) * 8); c.lineTo(W, H); c.fill();
       for (var i = 0; i < flies.length; i++) {
         var f = flies[i];
         f.ph += dt * 3; f.x += (f.vx + Math.sin(f.ph) * 20) * dt; f.y += (f.vy + Math.cos(f.ph * 0.8) * 16) * dt;
@@ -521,9 +523,10 @@ function fireflyGame(opts) {
         f.x = clamp(f.x, 30, W - 30); f.y = clamp(f.y, 30, H - 50);
         var glow = 0.6 + 0.4 * Math.sin(f.ph * 2);
         if (f.gone > 0) { f.gone -= dt; glow *= 0.3; }
-        c.fillStyle = 'rgba(255,240,120,' + (0.18 * glow) + ')'; c.beginPath(); c.arc(f.x, f.y, 30, 0, Math.PI * 2); c.fill();
-        c.fillStyle = 'rgba(255,240,120,' + (0.35 * glow) + ')'; c.beginPath(); c.arc(f.x, f.y, 21, 0, Math.PI * 2); c.fill();
-        c.fillStyle = f.caught ? '#9be15d' : '#fff6b0'; c.beginPath(); c.arc(f.x, f.y, 16, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(' + TH.glow + ',' + (0.18 * glow) + ')'; c.beginPath(); c.arc(f.x, f.y, 30, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(' + TH.glow + ',' + (0.35 * glow) + ')'; c.beginPath(); c.arc(f.x, f.y, 21, 0, Math.PI * 2); c.fill();
+        if (theme === 'bubble') { c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 2; c.beginPath(); c.arc(f.x, f.y, 19, 0, Math.PI * 2); c.stroke(); }
+        c.fillStyle = f.caught ? '#9be15d' : TH.core; c.beginPath(); c.arc(f.x, f.y, 16, 0, Math.PI * 2); c.fill();
         c.fillStyle = '#3a2a00'; c.font = 'bold 17px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(f.v), f.x, f.y + 1);
       }
       requestAnimationFrame(frame);
@@ -554,7 +557,7 @@ function fireflyGame(opts) {
     function finish() {
       running = false;
       var calm = oops === 0 ? 'Perfect self-control! You waited for every right answer.' : (oops <= 3 ? 'Great self-control! You slowed down and thought.' : 'You did it! Next time, try to stop and think before you tap.');
-      card.innerHTML = '<div class="ch-done"><div class="burst">✨</div><h2>All fireflies caught!</h2><p>' + calm + '</p><p class="stars">+' + firstTries + ' ⭐</p><button class="btn big ch-ok">Yay!</button></div>';
+      card.innerHTML = '<div class="ch-done"><div class="burst">✨</div><h2>You did it!</h2><p>' + calm + '</p><p class="stars">+' + firstTries + ' ⭐</p><button class="btn big ch-ok">Yay!</button></div>';
       Sound.fanfare(); Voice.speak('All fireflies caught! ' + calm);
       onPress(card.querySelector('.ch-ok'), function () { closeModal(); resolve({ done: true, firstTries: firstTries, oops: oops }); });
     }

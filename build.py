@@ -5,7 +5,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'dist')
 os.makedirs(OUT, exist_ok=True)
-order = ['core.js', 'art.js', 'world.js', 'learn.js', 'ui.js', 'story.js', 'main.js']
+order = ['core.js', 'art.js', 'art2.js', 'world.js', 'valley.js', 'learn.js', 'learn2.js', 'ui.js', 'story.js', 'chapter2.js', 'chapter3.js', 'main.js']
+order = [f for f in order if os.path.exists(os.path.join(SRC, f))]
 js = '(function () {\n' + '\n'.join(open(os.path.join(SRC, f)).read() for f in order) + '\n})();\n'
 open(os.path.join(ROOT, 'bundle.raw.js'), 'w').write(js)
 r = subprocess.run(['npx', '--yes', 'esbuild', os.path.join(ROOT, 'bundle.raw.js'), '--target=safari10', '--log-level=warning'], capture_output=True, text=True)

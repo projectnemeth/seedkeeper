@@ -191,7 +191,7 @@ function drawTile(c, id, x, y, tx, ty, at) {
       var bc = ['#ff6b8a', '#ffd93b', '#b98cff', '#ffffff'];
       for (i = 0; i < 6; i++) { var bx = 2 + (i % 3) * 5, by = 3 + Math.floor(i / 3) * 6; R(c, '#3f8a34', x + bx + 1, y + by + 2, 1, 3); R(c, bc[(i + tx) % 4], x + bx, y + by, 3, 3); }
       break;
-    default: R(c, '#f0f', x, y, 16, 16);
+    default: drawTile2(c, id, x, y, tx, ty, at);
   }
 }
 

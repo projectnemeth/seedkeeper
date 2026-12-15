@@ -1,3 +1,5 @@
+var CH_IND = {};   // npc id -> indicator function (chapters 2-3 register here)
+var CH_QUESTS = {}; // chapter -> quest list
 // ===== story.js — quests, dialogue scripts, interactions =====
 // Scripture: World English Bible (public domain); "Yahweh" rendered as "the LORD".
 var VERSES = {
@@ -47,7 +49,10 @@ function npcIndicator(n) {
     case 'barnaby': return hasSeed('gentleness') ? null : '!';
     case 'hannah': return hasSeed('selfcontrol') ? null : '!';
     case 'lena': return flag('lenaMet') ? null : '!';
+    case 'traveler2': return hasSeed('kindness') ? null : '!';
+    case 'abe': case 'abe2': case 'abe3': return ((flag('ending') && !S.flags.visited_harbor) || (flag('c2_end') && !S.flags.visited_cedar)) ? '!' : null;
   }
+  if (CH_IND[n.id]) return CH_IND[n.id](n);
   return null;
 }
 
@@ -93,7 +98,10 @@ TALK.ruth = async function (n) {
     return;
   }
   if (hasUnplanted()) { await say(n, 'Oh my! You have seeds! Let\'s plant them right now.'); await plantSeeds(); return; }
-  if (flag('ending')) { await say(n, pick(['Look at our beautiful tree, {name}! Thank you!', 'The whole valley is singing because of you.', 'Remember: keep growing good fruit every day!'])); return; }
+  if (flag('ending')) {
+    if (!S.flags.visited_harbor) { await say(n, 'A letter came for you from the seaside town of Harbor Light! Their lighthouse has gone dark, and they need a helper.'); await say(n, 'Abe the wagon driver is waiting at the east end of the road. He can take you there!'); return; }
+    await say(n, pick(['Look at our beautiful tree, {name}! Thank you!', 'The whole valley is singing because of you.', 'Remember: keep growing good fruit every day!', 'Abe\'s wagon can take you to visit your friends in other towns.'])); return;
+  }
   var left = 9 - plantedCount();
   await say(n, left === 9 ? 'The garden is waiting for its first seed!' : 'You have planted ' + (9 - left) + ' seed' + (9 - left === 1 ? '' : 's') + '. Only ' + left + ' more to go!');
   await say(n, 'Here\'s a hint: ' + nextHint());
@@ -211,7 +219,7 @@ TALK.tobias = async function (n) {
   var r = await challenge({ title: 'Clock Repair', skill: 'time', need: 4 });
   if (!r.done) { await say(n, LATER); return; }
   await say(n, 'Patience paid off! Now... let\'s ring the bell!');
-  hideDialog(); Sound.bell(); Game.notes(30, 6, 2.2); await wait(2300);
+  hideDialog(); Sound.bell(); Game.notes(n.x, n.y, 2.2); await wait(2300);
   await say(n, 'Good things take time, just like fruit growing on a tree.');
   await giveSeed('patience');
 };
@@ -225,7 +233,7 @@ TALK.traveler = async function (n) {
     await giveSeed('kindness');
     return;
   }
-  if (flag('travelerMet')) { await say(n, 'Please ask Hosea at the inn if I can rest there. The inn is in Market Lane, south of the village.'); return; }
+  if (flag('travelerMet')) { await say(n, 'Please ask Hosea inside the inn if I can rest there. The inn is in Market Lane, south of the village.'); return; }
   await say(n, 'Ohh... help... I tripped on a rock and hurt my ankle.');
   await say(n, 'Lots of people have walked right past me today.');
   while (true) {
@@ -246,10 +254,11 @@ TALK.hosea = async function (n) {
     if (!r.done) { await say(n, LATER); return; }
     await say(n, 'That\'s plenty! I\'ll fetch him with my cart right away.');
     hideDialog();
-    Game.moveTraveler();
-    await narrate('Hosea brought Jonah to the inn and wrapped up his ankle.');
-    await say(n, 'Go say hello to Jonah. He\'s right here by the inn.');
     setFlag('innPaid');
+    refreshNPCs();
+    var j = NPC_BY_ID.traveler2; if (j && LV.id === 'v_inn') Game.burst(j.x, j.y, '#ffffff');
+    await narrate('Hosea brought Jonah to the inn and wrapped up his ankle.');
+    await say(n, 'Go say hello to Jonah. He\'s resting right over there.');
     return;
   }
   await say(n, pick(['Welcome to the Hopewell Inn! Nice and cozy.', 'A kind word is like a warm blanket!', 'We always have room for someone who needs help.']));
@@ -264,7 +273,7 @@ TALK.mae = async function (n) {
 
 TALK.silas = async function (n) {
   if (hasSeed('goodness')) {
-    var c = await ask(n, 'Welcome back, my honest friend! What can I do for you?', ['🎩 Look at hats', '🧮 Shop sums (⭐ stars)', 'Just saying hi']);
+    var c = await ask(n, 'Welcome back, my honest friend! What can I do for you?', ['🎩 Look at hats', '➕ Shop sums (⭐ stars)', 'Just saying hi']);
     if (c === 0) { hideDialog(); await openShop(); }
     else if (c === 1) await challenge({ title: 'Shop Sums', skill: 'wordprob', need: 3 });
     else await say(n, 'Hello to you too!');
@@ -390,6 +399,7 @@ async function plantSeeds() {
 }
 async function interactTile(x, y) {
   var t = tget(x, y), key = x + ',' + y;
+  if (LV.interactTile) { var handled = await LV.interactTile(x, y, t); if (handled) return; }
   if (t === T.PLOT) {
     var idx = -1; for (var i = 0; i < POI.plots.length; i++) if (POI.plots[i][0] === x && POI.plots[i][1] === y) idx = i;
     if (hasUnplanted()) { await plantSeeds(); return; }
@@ -407,7 +417,7 @@ async function interactTile(x, y) {
       woods: 'Whispering Woods. North: Firefly Glade. South: Barnaby\'s Cabin and Mirror Lake.',
       orchard: 'Apple Orchard. Please share!',
       tower: 'The Bell Tower. Clocks fixed by Tobias.'
-    }[s] || 'The sign is too faded to read.';
+    }[s] || s || 'The sign is too faded to read.';
     await narrate('📜 ' + txt);
     return;
   }
@@ -422,20 +432,46 @@ async function interactTile(x, y) {
   if (t === T.BLOCK) { await narrate(['The Great Tree is bare and gray. It needs the nine seeds.', 'The Great Tree has tiny buds!', 'The Great Tree is green and growing!', 'The Great Tree is blooming with all nine fruits! It is very good.'][treeStage()]); return; }
   if (t === T.APPLE) { await narrate('A tree full of red apples! 🍎'); return; }
   if (t === T.BED) { await narrate('Mr. Barnaby\'s flowers are beautiful. Better not step on them!'); return; }
+  var flavor = {};
+  flavor[T.BOOKS] = ['So many books! Stories, songs, and facts about God\'s world.', 'A book about the stars. Another about bugs!', 'Psalms, Proverbs, and picture books, all in a row.'];
+  flavor[T.OVEN] = ['The oven is toasty warm. Something smells delicious!'];
+  flavor[T.FIRE] = ['The fire crackles and pops. So cozy!'];
+  flavor[T.CLOCKW] = ['Tick, tock, tick, tock.'];
+  flavor[T.BOARD] = ['The chalkboard says: "Be kind. Work hard. Tell the truth."'];
+  flavor[T.IBED] = ['A soft, comfy bed. Maybe a nap later!'];
+  flavor[T.LOGPILE] = ['A neat stack of firewood.'];
+  flavor[T.HIVE] = ['Bzzzz... The bees are busy making honey.'];
+  flavor[T.WELL] = ['You peek into the well. Hello-o-o! ...hello-o-o...'];
+  flavor[T.CRYST] = ['The crystal glows softly, like a little star.'];
+  flavor[T.PUMPKIN] = ['A big, round, orange pumpkin!'];
+  flavor[T.STALL] = ['A market stall full of good things.'];
+  flavor[T.TIDE] = ['A tide pool! Tiny crabs and sea snails hide in the rocks.'];
+  flavor[T.BOAT] = ['A little boat bobs on the water.'];
+  flavor[T.SNOWDRIFT] = ['A huge snowdrift blocks the way. You would need a shovel!'];
+  flavor[T.CDOOR] = ['A glowing crystal door. It must open somehow...'];
+  flavor[T.CAVE] = ['A dark cave. Brrr!'];
+  if (flavor[t]) { await narrate(pick(flavor[t])); return; }
+  if (t === T.COUNTER) { await narrate('A shop counter. Nobody is behind it right now.'); return; }
 }
 async function interactCreature(cr) {
   if (cr.id === 'lostSheep') return TALK.lostSheep();
+  if (cr.onTalk) return cr.onTalk(cr);
   Game.heart(cr.x, cr.y);
   if (cr.kind === 'sheep') { Sound.tap(); await narrate(pick(['Baa!', 'Baaaa! The sheep is soft and fluffy.', 'The sheep munches some grass.'])); }
   else if (cr.kind === 'chicken') { await narrate(pick(['Bawk bawk!', 'The chicken pecks at some seeds.', 'Cluck!'])); }
   else if (cr.kind === 'cat') { await narrate(pick(['Purrrr... The cat loves being petted.', 'Mew!', 'The cat stretches in the sun.'])); }
+  else if (cr.kind === 'goat') { await narrate(pick(['Maa-aa! The goat nibbles your sleeve.', 'The goat wants a snack.', 'Maaa!'])); }
+  else if (cr.kind === 'crab') { await narrate(pick(['The crab scuttles sideways. Click, click!', 'Pinch pinch! The little crab waves its claws.'])); }
+  else if (cr.kind === 'horse') { await narrate(pick(['Neigh! The horse swishes its tail.', 'The horse nuzzles your hand.'])); }
+  else if (cr.kind === 'dog') { await narrate(pick(['Woof! The dog wags its tail.', 'The dog gives you a big lick!'])); }
+  else if (cr.kind === 'pelican') { await narrate('The pelican flaps its big wings.'); }
 }
 
 async function endingScene() {
   hideDialog();
-  Game.gather();
+  Game.gather([[27, 18], [27, 20], [28, 22], [32, 22], [33, 21], [33, 18], [26, 22], [34, 22], [29, 23], [31, 23], [26, 25], [35, 25], [30, 27], [28, 27], [32, 27]]);
   Sound.bloom();
-  Game.confetti();
+  Game.confetti(POI.treeX + 1, POI.treeY);
   await wait(1200);
   await narrate('The ground rumbles... the branches stretch... and the Great Tree BLOOMS with all nine fruits!');
   var ruth = NPC_BY_ID.ruth;
@@ -449,12 +485,14 @@ async function endingScene() {
   setFlag('ending');
   var total = 0, right = 0; for (var k in S.stats) { total += S.stats[k].a; right += S.stats[k].c; }
   var card = openModal('seed');
-  card.innerHTML = '<div class="seedreveal"><div class="glow">🌳</div><h2>The End... for now!</h2><p>' + esc(S.name) + ' planted all nine seeds and brought the Great Tree back to life!</p>' +
+  card.innerHTML = '<div class="seedreveal"><div class="glow">🌳</div><h2>Chapter 1 Complete!</h2><p>' + esc(S.name) + ' planted all nine seeds and brought the Great Tree back to life!</p>' +
     '<p class="big">' + FRUITS.map(function (f) { return f.emoji; }).join(' ') + '</p><p>You answered <b>' + right + '</b> questions right on the first try and earned <b>⭐ ' + S.stars + '</b> stars.</p>' +
-    '<p class="small">Keep exploring! Find every Star Gem, buy hats from Silas, and practice at the Practice Board.</p><button class="btn big ok">Keep playing!</button></div>';
+    '<p class="small">Chapter 2 is unlocked! Find Abe\'s wagon at the east end of the road.</p><button class="btn big ok">Keep playing!</button></div>';
   Voice.speak('The End, for now! You brought the Great Tree back to life!');
   await new Promise(function (res) { onPress(card.querySelector('.ok'), function () { closeModal(); res(); }); });
   Game.ungather();
+  await say(ruth, 'Oh! And a letter just came for you from the seaside town of Harbor Light. Their lighthouse has gone dark!');
+  await say(ruth, 'Abe the wagon driver is waiting at the east end of the road. Go when you are ready, {name}!');
 }
 
 async function introScene() {

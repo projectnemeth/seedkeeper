@@ -182,3 +182,8 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
   #dpad { -webkit-transform: scale(0.8); transform: scale(0.8); -webkit-transform-origin: left bottom; transform-origin: left bottom; }
   .tile { width: 48px; height: 48px; font-size: 26px; } .slot { width: 36px; font-size: 28px; }
 }
+
+#fade { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; opacity: 0; pointer-events: none; -webkit-transition: opacity 0.25s; transition: opacity 0.25s; }
+#fade.on { opacity: 1; }
+.ch-q .emo-row { font-size: 34px; letter-spacing: 4px; }
+.ch-answers .btn.answer.longtxt { font-size: 21px; }
