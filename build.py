@@ -8,7 +8,7 @@ os.makedirs(OUT, exist_ok=True)
 order = ['core.js', 'art.js', 'world.js', 'learn.js', 'ui.js', 'story.js', 'main.js']
 js = '(function () {\n' + '\n'.join(open(os.path.join(SRC, f)).read() for f in order) + '\n})();\n'
 open(os.path.join(ROOT, 'bundle.raw.js'), 'w').write(js)
-r = subprocess.run(['npx', '--yes', 'esbuild', os.path.join(ROOT, 'bundle.raw.js'), '--target=safari12', '--log-level=warning'], capture_output=True, text=True)
+r = subprocess.run(['npx', '--yes', 'esbuild', os.path.join(ROOT, 'bundle.raw.js'), '--target=safari10', '--log-level=warning'], capture_output=True, text=True)
 if r.returncode != 0:
     print(r.stderr); sys.exit(1)
 if r.stderr.strip(): print(r.stderr)

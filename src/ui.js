@@ -224,6 +224,7 @@ function openParent(card) {
     '<div class="setrow"><span>Grade level</span><span><button class="btn small g" data-g="2">2nd</button><button class="btn small g" data-g="3">3rd</button></span></div>' +
     '<div class="setrow"><span>Read text aloud</span><button class="btn small tgl ra"></button></div>' +
     '<div class="setrow"><span>Sound effects</span><button class="btn small tgl snd"></button></div>' +
+    '<div class="setrow"><span>Test read-aloud<br><span class="small vstat"></span></span><button class="btn small vtest">🔊 Test</button></div>' +
     '<h3>Progress</h3><p class="small">Played about ' + mins + ' min · ' + right + ' of ' + total + ' answered right on the first try · ⭐ ' + S.stars + '</p>' +
     '<table class="stats"><tr><th>Skill</th><th>First-try right</th><th></th></tr>' + rows + '</table>' +
     '<h3>Install on iPad</h3><p class="small">Open this page in Safari, tap the Share button, then “Add to Home Screen.” It then opens full-screen and works offline.</p>' +
@@ -238,6 +239,10 @@ function openParent(card) {
   for (var i = 0; i < gs.length; i++) (function (b) { onPress(b, function () { S.grade = +b.getAttribute('data-g'); saveGame(); refresh(); }); })(gs[i]);
   onPress(card.querySelector('.ra'), function () { S.readAloud = !S.readAloud; if (!S.readAloud) Voice.stop(); saveGame(); refresh(); });
   onPress(card.querySelector('.snd'), function () { S.sound = !S.sound; saveGame(); refresh(); });
+  var vt = card.querySelector('.vtest');
+  card.querySelector('.vstat').textContent = Voice.status();
+  vt.addEventListener('click', function () { Voice.test(); setTimeout(function () { card.querySelector('.vstat').textContent = Voice.status(); }, 800); });
+  vt.addEventListener('touchend', function (e) { e.preventDefault(); Voice.test(); setTimeout(function () { card.querySelector('.vstat').textContent = Voice.status(); }, 800); }, { passive: false });
   var resetArmed = false;
   onPress(card.querySelector('.reset'), function () {
     var b = card.querySelector('.reset');

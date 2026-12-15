@@ -46,16 +46,16 @@ body {
 #controls { display: none; }
 #controls.show { display: block; }
 body.scripting #controls { display: none; }
-#dpad { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); width: 168px; height: 168px; }
+#dpad { position: absolute; left: 14px; bottom: 14px; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); width: 168px; height: 168px; }
 #dpad button { position: absolute; width: 58px; height: 58px; border-radius: 14px; border: 3px solid rgba(42,34,34,0.8); background: rgba(255,255,255,0.55); font-size: 26px; color: #2a2222; padding: 0; outline: none; -webkit-appearance: none; }
 #dpad button.on { background: rgba(255,217,59,0.9); }
 #dpad [data-d=up] { left: 55px; top: 0; } #dpad [data-d=down] { left: 55px; top: 110px; }
 #dpad [data-d=left] { left: 0; top: 55px; } #dpad [data-d=right] { left: 110px; top: 55px; }
-#abtn { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(30px + env(safe-area-inset-bottom)); width: 84px; height: 84px; border-radius: 50%; border: 3px solid #2a2222; background: rgba(255,217,59,0.85); font-size: 34px; box-shadow: 0 4px 0 #2a2222; outline: none; -webkit-appearance: none; padding: 0; }
+#abtn { position: absolute; right: 20px; bottom: 30px; right: calc(20px + env(safe-area-inset-right)); bottom: calc(30px + env(safe-area-inset-bottom)); width: 84px; height: 84px; border-radius: 50%; border: 3px solid #2a2222; background: rgba(255,217,59,0.85); font-size: 34px; box-shadow: 0 4px 0 #2a2222; outline: none; -webkit-appearance: none; padding: 0; }
 #abtn:active { -webkit-transform: translateY(3px); transform: translateY(3px); box-shadow: 0 1px 0 #2a2222; }
 
 /* dialogue */
-#dialog { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); width: 92%; max-width: 880px; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+#dialog { position: absolute; left: 50%; bottom: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: 92%; max-width: 880px; -webkit-transform: translateX(-50%); transform: translateX(-50%);
   background: #fffaf0; border: 4px solid #2a2222; border-radius: 18px; box-shadow: 0 6px 0 rgba(0,0,0,0.35); padding: 14px 16px 14px 16px; display: none; box-sizing: border-box; min-height: 120px; }
 #dialog.show { display: block; }
 #portrait { float: left; width: 72px; height: 81px; margin-right: 14px; background: #cfe9ff; border: 3px solid #2a2222; border-radius: 12px; image-rendering: pixelated; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; }
@@ -69,10 +69,10 @@ body.scripting #controls { display: none; }
 @keyframes bob { from { transform: translateY(0); } to { transform: translateY(4px); } }
 
 /* banner & toast */
-#banner { position: absolute; top: calc(70px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; pointer-events: none; opacity: 0; -webkit-transition: opacity 0.5s; transition: opacity 0.5s; }
+#banner { position: absolute; top: 70px; top: calc(70px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; pointer-events: none; opacity: 0; -webkit-transition: opacity 0.5s; transition: opacity 0.5s; }
 #banner.show { opacity: 1; }
 #banner { font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 3px 0 #2a2222, 2px 0 0 #2a2222, -2px 0 0 #2a2222, 0 -2px 0 #2a2222; }
-#toast { position: absolute; top: calc(120px + env(safe-area-inset-top)); left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #fff; border: 3px solid #2a2222; border-radius: 14px; padding: 8px 16px; font-weight: 800; display: none; }
+#toast { position: absolute; top: 120px; top: calc(120px + env(safe-area-inset-top)); left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #fff; border: 3px solid #2a2222; border-radius: 14px; padding: 8px 16px; font-weight: 800; display: none; }
 #toast.show { display: block; }
 
 /* modal */
@@ -237,6 +237,26 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
 </div>
 
 <script>
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
+};
 (function() {
   var TILE = 16;
   var MAP_W = 60, MAP_H = 44;
@@ -471,7 +491,7 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
       }
     };
   })();
-  var Voice = /* @__PURE__ */ (function() {
+  var Voice = (function() {
     var voice = null, unlocked = false;
     function pickVoice() {
       if (voice || !window.speechSynthesis) return voice;
@@ -496,37 +516,86 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
       t = t.replace(/\.\.\./g, ", ");
       return t.replace(/\s+/g, " ").trim();
     }
+    var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    var current = null, token = 0, pendingReq = null;
+    function make(text, vol) {
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = IS_IOS ? 1 : 0.9;
+      if (vol != null) u.volume = vol;
+      if (!IS_IOS) {
+        var v = pickVoice();
+        if (v) u.voice = v;
+      }
+      return u;
+    }
+    function doSpeak(text) {
+      var ss = window.speechSynthesis;
+      try {
+        if (ss.paused) ss.resume();
+        current = make(text);
+        ss.speak(current);
+      } catch (e) {
+      }
+    }
     return {
+      // Called from a real touchend/click: iOS only lets speech start from a user gesture.
       unlock: function() {
-        if (unlocked || !window.speechSynthesis) return;
+        var ss = window.speechSynthesis;
+        if (unlocked || !ss) return;
         unlocked = true;
+        var pend = pendingReq && Date.now() - pendingReq.t < 2500 ? pendingReq.text : null;
+        pendingReq = null;
         try {
-          var u = new SpeechSynthesisUtterance(" ");
-          u.volume = 0;
-          speechSynthesis.speak(u);
+          if (ss.paused) ss.resume();
+          current = pend ? make(pend) : make(".", 0.01);
+          ss.speak(current);
         } catch (e) {
         }
       },
       speak: function(text, force) {
-        if (!window.speechSynthesis || !S) return;
+        var ss = window.speechSynthesis;
+        if (!ss || !S) return;
         if (!S.readAloud && !force) return;
+        text = clean(text);
+        if (!text) return;
+        var my = ++token;
+        if (!unlocked) pendingReq = { text, t: Date.now() };
+        if (ss.speaking || ss.pending) {
+          try {
+            ss.cancel();
+          } catch (e) {
+          }
+          setTimeout(function() {
+            if (my === token) doSpeak(text);
+          }, 120);
+        } else doSpeak(text);
+      },
+      stop: function() {
+        token++;
         try {
-          speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(clean(text));
-          u.rate = 0.9;
-          u.pitch = 1.05;
-          u.lang = "en-US";
-          var v = pickVoice();
-          if (v) u.voice = v;
-          speechSynthesis.speak(u);
+          var ss = window.speechSynthesis;
+          if (ss && (ss.speaking || ss.pending)) ss.cancel();
         } catch (e) {
         }
       },
-      stop: function() {
+      status: function() {
+        var ss = window.speechSynthesis;
+        if (!ss) return "This browser has no text-to-speech.";
+        var n = 0;
         try {
-          if (window.speechSynthesis) speechSynthesis.cancel();
+          n = (ss.getVoices() || []).length;
         } catch (e) {
         }
+        return "Speech available" + (n ? " (" + n + " voices)" : "") + (unlocked ? "" : ", waiting for first tap");
+      },
+      test: function() {
+        unlocked = false;
+        this.unlock();
+        var self = this;
+        setTimeout(function() {
+          self.speak("Hello! Read aloud is working.", true);
+        }, 300);
       }
     };
   })();
@@ -566,13 +635,22 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
       if (upFn) upFn(e);
     });
   }
-  var _gestured = false;
+  var _gestured = false, _audioTaps = 0;
   function firstGesture() {
     if (_gestured) return;
     _gestured = true;
     Sound.unlock();
+  }
+  function gestureEnd() {
+    if (_audioTaps < 4) {
+      _audioTaps++;
+      Sound.unlock();
+    }
     Voice.unlock();
   }
+  document.addEventListener("touchend", gestureEnd, true);
+  document.addEventListener("click", gestureEnd, true);
+  document.addEventListener("mouseup", gestureEnd, true);
   var T = {
     GRASS: 0,
     GRASS2: 1,
@@ -2891,7 +2969,7 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
     }
     if (!rows) rows = '<tr><td colspan="3">No answers yet. Go play!</td></tr>';
     var mins = Math.round(S.playTime / 60);
-    card.innerHTML = '<h2>Parent Corner</h2><div class="setrow"><span>Grade level</span><span><button class="btn small g" data-g="2">2nd</button><button class="btn small g" data-g="3">3rd</button></span></div><div class="setrow"><span>Read text aloud</span><button class="btn small tgl ra"></button></div><div class="setrow"><span>Sound effects</span><button class="btn small tgl snd"></button></div><h3>Progress</h3><p class="small">Played about ' + mins + " min \xB7 " + right + " of " + total + " answered right on the first try \xB7 \u2B50 " + S.stars + '</p><table class="stats"><tr><th>Skill</th><th>First-try right</th><th></th></tr>' + rows + '</table><h3>Install on iPad</h3><p class="small">Open this page in Safari, tap the Share button, then \u201CAdd to Home Screen.\u201D It then opens full-screen and works offline.</p><div class="setrow"><span>Start a brand-new adventure</span><button class="btn small danger reset">Erase save</button></div><button class="btn big close">Done</button>';
+    card.innerHTML = '<h2>Parent Corner</h2><div class="setrow"><span>Grade level</span><span><button class="btn small g" data-g="2">2nd</button><button class="btn small g" data-g="3">3rd</button></span></div><div class="setrow"><span>Read text aloud</span><button class="btn small tgl ra"></button></div><div class="setrow"><span>Sound effects</span><button class="btn small tgl snd"></button></div><div class="setrow"><span>Test read-aloud<br><span class="small vstat"></span></span><button class="btn small vtest">\u{1F50A} Test</button></div><h3>Progress</h3><p class="small">Played about ' + mins + " min \xB7 " + right + " of " + total + " answered right on the first try \xB7 \u2B50 " + S.stars + '</p><table class="stats"><tr><th>Skill</th><th>First-try right</th><th></th></tr>' + rows + '</table><h3>Install on iPad</h3><p class="small">Open this page in Safari, tap the Share button, then \u201CAdd to Home Screen.\u201D It then opens full-screen and works offline.</p><div class="setrow"><span>Start a brand-new adventure</span><button class="btn small danger reset">Erase save</button></div><button class="btn big close">Done</button>';
     function refresh() {
       var gs2 = card.querySelectorAll(".g");
       for (var i2 = 0; i2 < gs2.length; i2++) gs2[i2].className = "btn small g" + (+gs2[i2].getAttribute("data-g") === S.grade ? " on" : "");
@@ -2919,6 +2997,21 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
       saveGame();
       refresh();
     });
+    var vt = card.querySelector(".vtest");
+    card.querySelector(".vstat").textContent = Voice.status();
+    vt.addEventListener("click", function() {
+      Voice.test();
+      setTimeout(function() {
+        card.querySelector(".vstat").textContent = Voice.status();
+      }, 800);
+    });
+    vt.addEventListener("touchend", function(e) {
+      e.preventDefault();
+      Voice.test();
+      setTimeout(function() {
+        card.querySelector(".vstat").textContent = Voice.status();
+      }, 800);
+    }, { passive: false });
     var resetArmed = false;
     onPress(card.querySelector(".reset"), function() {
       var b = card.querySelector(".reset");
@@ -3264,524 +3357,566 @@ table.stats td, table.stats th { border-bottom: 1px solid #e2d4ae; padding: 5px;
     return say("me", t);
   }
   var TALK = {};
-  TALK.ruth = async function(n) {
-    if (!flag("metRuth")) {
-      await say(n, "There you are, {name}! Welcome to the Great Garden.");
-      await say(n, "This is the Great Tree of Hopewell. It used to bloom with nine kinds of fruit!");
-      await say(n, "But it has been bare for a long, long time, and the nine garden plots are empty.");
-      await say(n, "The Bible says the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.");
-      await say(n, "When we help others, those good things grow in us, like seeds! And our neighbors need help all over the valley.");
-      await say(n, "Each time you help someone, you will earn a special seed. Bring the seeds here and plant them in the garden.");
-      await say(n, "Tap the \u{1F4D6} button to see your journal and map. Look for friends with a <b>!</b> above their heads!");
-      setFlag("metRuth");
-      return;
-    }
-    if (hasUnplanted()) {
-      await say(n, "Oh my! You have seeds! Let's plant them right now.");
-      await plantSeeds();
-      return;
-    }
-    if (flag("ending")) {
-      await say(n, pick(["Look at our beautiful tree, {name}! Thank you!", "The whole valley is singing because of you.", "Remember: keep growing good fruit every day!"]));
-      return;
-    }
-    var left = 9 - plantedCount();
-    await say(n, left === 9 ? "The garden is waiting for its first seed!" : "You have planted " + (9 - left) + " seed" + (9 - left === 1 ? "" : "s") + ". Only " + left + " more to go!");
-    await say(n, "Here's a hint: " + nextHint());
+  TALK.ruth = function(n) {
+    return __async(this, null, function* () {
+      if (!flag("metRuth")) {
+        yield say(n, "There you are, {name}! Welcome to the Great Garden.");
+        yield say(n, "This is the Great Tree of Hopewell. It used to bloom with nine kinds of fruit!");
+        yield say(n, "But it has been bare for a long, long time, and the nine garden plots are empty.");
+        yield say(n, "The Bible says the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.");
+        yield say(n, "When we help others, those good things grow in us, like seeds! And our neighbors need help all over the valley.");
+        yield say(n, "Each time you help someone, you will earn a special seed. Bring the seeds here and plant them in the garden.");
+        yield say(n, "Tap the \u{1F4D6} button to see your journal and map. Look for friends with a <b>!</b> above their heads!");
+        setFlag("metRuth");
+        return;
+      }
+      if (hasUnplanted()) {
+        yield say(n, "Oh my! You have seeds! Let's plant them right now.");
+        yield plantSeeds();
+        return;
+      }
+      if (flag("ending")) {
+        yield say(n, pick(["Look at our beautiful tree, {name}! Thank you!", "The whole valley is singing because of you.", "Remember: keep growing good fruit every day!"]));
+        return;
+      }
+      var left = 9 - plantedCount();
+      yield say(n, left === 9 ? "The garden is waiting for its first seed!" : "You have planted " + (9 - left) + " seed" + (9 - left === 1 ? "" : "s") + ". Only " + left + " more to go!");
+      yield say(n, "Here's a hint: " + nextHint());
+    });
   };
-  TALK.eli = async function(n) {
-    if (hasSeed("love")) {
-      await say(n, "Every sheep matters to me, and every person matters to God!");
-      await replay(n, "Count sheep", function() {
-        return challenge({ title: "Count the Sheep", skill: "count", need: 3 });
-      });
-      return;
-    }
-    if (flag("sheepFollowing")) {
-      await say(n, "Little Dove! You found her! Oh, thank you, thank you!");
+  TALK.eli = function(n) {
+    return __async(this, null, function* () {
+      if (hasSeed("love")) {
+        yield say(n, "Every sheep matters to me, and every person matters to God!");
+        yield replay(n, "Count sheep", function() {
+          return challenge({ title: "Count the Sheep", skill: "count", need: 3 });
+        });
+        return;
+      }
+      if (flag("sheepFollowing")) {
+        yield say(n, "Little Dove! You found her! Oh, thank you, thank you!");
+        if (!flag("eliAsked")) {
+          yield say(n, "Will you help me count my flock to be sure everyone is home?");
+          var r0 = yield challenge({ title: "Count the Sheep", skill: "count", need: 3 });
+          if (!r0.done) {
+            yield say(n, LATER);
+            return;
+          }
+        }
+        Game.returnSheep();
+        yield say(n, "I have a hundred sheep, and when even one is lost, I go looking for it.");
+        yield say(n, "Jesus told a story just like that. God never stops looking for the ones He loves.");
+        yield giveSeed("love");
+        setFlag("eliAsked");
+        return;
+      }
       if (!flag("eliAsked")) {
-        await say(n, "Will you help me count my flock to be sure everyone is home?");
-        var r0 = await challenge({ title: "Count the Sheep", skill: "count", need: 3 });
-        if (!r0.done) {
-          await say(n, LATER);
+        yield say(n, "Oh dear, oh dear. I'm Eli, the shepherd. I take care of the sheep here in Sunny Meadow.");
+        yield say(n, "I think one of my sheep wandered away! Will you help me count my flock?");
+        var c = yield ask(n, "Will you help?", ["Yes, I'll help!", "Not right now"]);
+        if (c === 1) {
+          yield say(n, LATER);
           return;
         }
+        var r = yield challenge({ title: "Count the Sheep", skill: "count", need: 3 });
+        if (!r.done) {
+          yield say(n, LATER);
+          return;
+        }
+        yield say(n, "Just as I feared. One is missing: Little Dove! She has a pink bow on her head.");
+        yield say(n, "She loves the soft grass by Mirror Lake, across the river in the woods.");
+        if (!flag("bridgeFixed")) yield say(n, "But the bridge is broken! Maybe Ezra the builder can fix it.");
+        yield say(n, "Please bring her home, {name}!");
+        setFlag("eliAsked");
+        return;
       }
-      Game.returnSheep();
-      await say(n, "I have a hundred sheep, and when even one is lost, I go looking for it.");
-      await say(n, "Jesus told a story just like that. God never stops looking for the ones He loves.");
-      await giveSeed("love");
-      setFlag("eliAsked");
-      return;
-    }
-    if (!flag("eliAsked")) {
-      await say(n, "Oh dear, oh dear. I'm Eli, the shepherd. I take care of the sheep here in Sunny Meadow.");
-      await say(n, "I think one of my sheep wandered away! Will you help me count my flock?");
-      var c = await ask(n, "Will you help?", ["Yes, I'll help!", "Not right now"]);
+      yield say(n, flag("bridgeFixed") ? "Have you found Little Dove? Look by Mirror Lake in the woods!" : "Little Dove is across the river. Ezra the builder is fixing the bridge.");
+    });
+  };
+  TALK.lostSheep = function() {
+    return __async(this, null, function* () {
+      if (flag("sheepFollowing")) {
+        yield narrate("Little Dove is following you. Baa!");
+        return;
+      }
+      Sound.gem();
+      yield narrate("Baa! It's a little sheep with a pink bow. She looks lost and lonely.");
+      yield me("Don't worry, little one. Let's find your shepherd!");
+      yield narrate("The sheep will follow you now. Bring her to Shepherd Eli in Sunny Meadow!");
+      setFlag("sheepFollowing");
+      Game.sheepFollow();
+    });
+  };
+  TALK.miriam = function(n) {
+    return __async(this, null, function* () {
+      if (hasSeed("joy")) {
+        yield say(n, "La la la! We sang our song for the whole village! \u266A");
+        yield replay(n, "Rhyme time", function() {
+          return challenge({ title: "Rhyme Time", skill: "rhyme", need: 4 });
+        });
+        return;
+      }
+      yield say(n, "Hi! I'm Miriam! Benny and I want to write a happy song for the whole village to sing!");
+      yield say(n, "But every good song needs rhyming words, and we're stuck.");
+      var c = yield ask(n, "Will you help us find rhymes?", ["Sure!", "Maybe later"]);
       if (c === 1) {
-        await say(n, LATER);
+        yield say(n, LATER);
         return;
       }
-      var r = await challenge({ title: "Count the Sheep", skill: "count", need: 3 });
+      var r = yield challenge({ title: "Rhyme Time", skill: "rhyme", need: 4 });
       if (!r.done) {
-        await say(n, LATER);
+        yield say(n, LATER);
         return;
       }
-      await say(n, "Just as I feared. One is missing: Little Dove! She has a pink bow on her head.");
-      await say(n, "She loves the soft grass by Mirror Lake, across the river in the woods.");
-      if (!flag("bridgeFixed")) await say(n, "But the bridge is broken! Maybe Ezra the builder can fix it.");
-      await say(n, "Please bring her home, {name}!");
-      setFlag("eliAsked");
-      return;
-    }
-    await say(n, flag("bridgeFixed") ? "Have you found Little Dove? Look by Mirror Lake in the woods!" : "Little Dove is across the river. Ezra the builder is fixing the bridge.");
+      yield say(n, "Yay! Our song is ready! Listen!");
+      hideDialog();
+      var dur = Sound.song() || 4;
+      Game.notes(41, 27, dur);
+      yield wait(dur * 1e3 + 300);
+      yield say(n, "Singing makes my heart so happy! Thank you, {name}!");
+      yield giveSeed("joy");
+    });
   };
-  TALK.lostSheep = async function() {
-    if (flag("sheepFollowing")) {
-      await narrate("Little Dove is following you. Baa!");
-      return;
-    }
-    Sound.gem();
-    await narrate("Baa! It's a little sheep with a pink bow. She looks lost and lonely.");
-    await me("Don't worry, little one. Let's find your shepherd!");
-    await narrate("The sheep will follow you now. Bring her to Shepherd Eli in Sunny Meadow!");
-    setFlag("sheepFollowing");
-    Game.sheepFollow();
+  TALK.benny = function(n) {
+    return __async(this, null, function* () {
+      if (!hasSeed("joy")) {
+        yield say(n, "Miriam is the best singer in Hopewell! She needs help with rhymes.");
+        return;
+      }
+      yield say(n, pick(["I heard there are shiny Star Gems hidden in tricky spots all over the valley!", "Did you know Grandma Ruth can whistle like a bird?", "Our song was SO good. I did the clapping part!"]));
+    });
   };
-  TALK.miriam = async function(n) {
-    if (hasSeed("joy")) {
-      await say(n, "La la la! We sang our song for the whole village! \u266A");
-      await replay(n, "Rhyme time", function() {
-        return challenge({ title: "Rhyme Time", skill: "rhyme", need: 4 });
-      });
-      return;
-    }
-    await say(n, "Hi! I'm Miriam! Benny and I want to write a happy song for the whole village to sing!");
-    await say(n, "But every good song needs rhyming words, and we're stuck.");
-    var c = await ask(n, "Will you help us find rhymes?", ["Sure!", "Maybe later"]);
-    if (c === 1) {
-      await say(n, LATER);
-      return;
-    }
-    var r = await challenge({ title: "Rhyme Time", skill: "rhyme", need: 4 });
-    if (!r.done) {
-      await say(n, LATER);
-      return;
-    }
-    await say(n, "Yay! Our song is ready! Listen!");
-    hideDialog();
-    var dur = Sound.song() || 4;
-    Game.notes(41, 27, dur);
-    await wait(dur * 1e3 + 300);
-    await say(n, "Singing makes my heart so happy! Thank you, {name}!");
-    await giveSeed("joy");
-  };
-  TALK.benny = async function(n) {
-    if (!hasSeed("joy")) {
-      await say(n, "Miriam is the best singer in Hopewell! She needs help with rhymes.");
-      return;
-    }
-    await say(n, pick(["I heard there are shiny Star Gems hidden in tricky spots all over the valley!", "Did you know Grandma Ruth can whistle like a bird?", "Our song was SO good. I did the clapping part!"]));
-  };
-  async function peaceScript(n) {
-    var caleb = NPC_BY_ID.caleb, josh = NPC_BY_ID.josh;
-    if (hasSeed("peace")) {
-      await say(n, n.id === "caleb" ? "Josh and I share everything now. Well... almost everything!" : "Being fair feels a lot better than fighting.");
-      await replay(n, "Share apples", function() {
-        return challenge({ title: "Fair Sharing", skill: "share", need: 3 });
-      });
-      return;
-    }
-    await say(caleb, "These are MY apples!");
-    await say(josh, "No way! They're MINE! I picked them too!");
-    await narrate("The brothers are arguing over a big basket of apples.");
-    while (true) {
-      var c = await ask("me", "What should I do?", ['Say: "Let\'s share them fairly!"', "Grab the apples and run!"]);
-      if (c === 0) break;
-      await narrate("Hmm... that wouldn't be fair or kind. A peacemaker helps others get along. Let's try again.");
-    }
-    await say(caleb, "Share them? But how do we make it fair?");
-    await say(josh, "Will you help us split the apples evenly?");
-    var r = await challenge({ title: "Fair Sharing", skill: "share", need: 3 });
-    if (!r.done) {
-      await say(caleb, LATER);
-      return;
-    }
-    await say(josh, "Wow, now it's fair! Everyone gets the same.");
-    await say(caleb, "Sorry I yelled at you, Josh.");
-    await say(josh, "I'm sorry too. Want to go climb the big tree?");
-    await giveSeed("peace");
+  function peaceScript(n) {
+    return __async(this, null, function* () {
+      var caleb = NPC_BY_ID.caleb, josh = NPC_BY_ID.josh;
+      if (hasSeed("peace")) {
+        yield say(n, n.id === "caleb" ? "Josh and I share everything now. Well... almost everything!" : "Being fair feels a lot better than fighting.");
+        yield replay(n, "Share apples", function() {
+          return challenge({ title: "Fair Sharing", skill: "share", need: 3 });
+        });
+        return;
+      }
+      yield say(caleb, "These are MY apples!");
+      yield say(josh, "No way! They're MINE! I picked them too!");
+      yield narrate("The brothers are arguing over a big basket of apples.");
+      while (true) {
+        var c = yield ask("me", "What should I do?", ['Say: "Let\'s share them fairly!"', "Grab the apples and run!"]);
+        if (c === 0) break;
+        yield narrate("Hmm... that wouldn't be fair or kind. A peacemaker helps others get along. Let's try again.");
+      }
+      yield say(caleb, "Share them? But how do we make it fair?");
+      yield say(josh, "Will you help us split the apples evenly?");
+      var r = yield challenge({ title: "Fair Sharing", skill: "share", need: 3 });
+      if (!r.done) {
+        yield say(caleb, LATER);
+        return;
+      }
+      yield say(josh, "Wow, now it's fair! Everyone gets the same.");
+      yield say(caleb, "Sorry I yelled at you, Josh.");
+      yield say(josh, "I'm sorry too. Want to go climb the big tree?");
+      yield giveSeed("peace");
+    });
   }
   TALK.caleb = peaceScript;
   TALK.josh = peaceScript;
-  TALK.tobias = async function(n) {
-    if (hasSeed("patience")) {
-      await say(n, "Tick-tock! All my clocks are right on time, thanks to you.");
-      await replay(n, "Read clocks", function() {
-        return challenge({ title: "Clock Repair", skill: "time", need: 4 });
-      });
-      return;
-    }
-    await say(n, "Tick-tock, tick-tock... Hello there! I'm Tobias, the clockmaker.");
-    await say(n, "A storm knocked all my clocks out of order, and the village bell can't ring until I know the right times.");
-    await say(n, "Fixing clocks takes patience. You have to look carefully and not rush.");
-    var c = await ask(n, "Will you help me read the clocks?", ["I'll try!", "Not now"]);
-    if (c === 1) {
-      await say(n, LATER);
-      return;
-    }
-    var r = await challenge({ title: "Clock Repair", skill: "time", need: 4 });
-    if (!r.done) {
-      await say(n, LATER);
-      return;
-    }
-    await say(n, "Patience paid off! Now... let's ring the bell!");
-    hideDialog();
-    Sound.bell();
-    Game.notes(30, 6, 2.2);
-    await wait(2300);
-    await say(n, "Good things take time, just like fruit growing on a tree.");
-    await giveSeed("patience");
-  };
-  TALK.traveler = async function(n) {
-    if (hasSeed("kindness")) {
-      await say(n, "My ankle is all better! I'll never forget your kindness.");
-      return;
-    }
-    if (flag("innPaid")) {
-      await say(n, "Hello, friend! Hosea gave me a warm bed and a bowl of soup. My ankle feels much better.");
-      await say(n, "Lots of people walked past me on the road. But you stopped to help.");
-      await say(n, "You were just like the Good Samaritan in the story Jesus told!");
-      await giveSeed("kindness");
-      return;
-    }
-    if (flag("travelerMet")) {
-      await say(n, "Please ask Hosea at the inn if I can rest there. The inn is in Market Lane, south of the village.");
-      return;
-    }
-    await say(n, "Ohh... help... I tripped on a rock and hurt my ankle.");
-    await say(n, "Lots of people have walked right past me today.");
-    while (true) {
-      var c = await ask("me", "What should I do?", ["Stop and help him", "Keep walking"]);
-      if (c === 0) break;
-      await narrate("Hmm... Jesus told a story about a man who stopped to help someone hurt on the road. Maybe we should help.");
-    }
-    await me("Don't worry! I'll help you.");
-    await say(n, "Thank you! My name is Jonah. Could you ask Hosea at the inn if I can stay and rest? He's in Market Lane.");
-    await say(n, "Here, take my coins to pay for the room.");
-    setFlag("travelerMet");
-  };
-  TALK.hosea = async function(n) {
-    if (flag("travelerMet") && !flag("innPaid")) {
-      await say(n, "A hurt traveler on the road? Of course he can stay here!");
-      await say(n, "He sent his coins? Let's count them to be sure. Will you help me count?");
-      var r = await challenge({ title: "Count the Coins", skill: "money", need: 3 });
-      if (!r.done) {
-        await say(n, LATER);
+  TALK.tobias = function(n) {
+    return __async(this, null, function* () {
+      if (hasSeed("patience")) {
+        yield say(n, "Tick-tock! All my clocks are right on time, thanks to you.");
+        yield replay(n, "Read clocks", function() {
+          return challenge({ title: "Clock Repair", skill: "time", need: 4 });
+        });
         return;
       }
-      await say(n, "That's plenty! I'll fetch him with my cart right away.");
+      yield say(n, "Tick-tock, tick-tock... Hello there! I'm Tobias, the clockmaker.");
+      yield say(n, "A storm knocked all my clocks out of order, and the village bell can't ring until I know the right times.");
+      yield say(n, "Fixing clocks takes patience. You have to look carefully and not rush.");
+      var c = yield ask(n, "Will you help me read the clocks?", ["I'll try!", "Not now"]);
+      if (c === 1) {
+        yield say(n, LATER);
+        return;
+      }
+      var r = yield challenge({ title: "Clock Repair", skill: "time", need: 4 });
+      if (!r.done) {
+        yield say(n, LATER);
+        return;
+      }
+      yield say(n, "Patience paid off! Now... let's ring the bell!");
       hideDialog();
-      Game.moveTraveler();
-      await narrate("Hosea brought Jonah to the inn and wrapped up his ankle.");
-      await say(n, "Go say hello to Jonah. He's right here by the inn.");
-      setFlag("innPaid");
-      return;
-    }
-    await say(n, pick(["Welcome to the Hopewell Inn! Nice and cozy.", "A kind word is like a warm blanket!", "We always have room for someone who needs help."]));
-    if (hasSeed("kindness")) await replay(n, "Count coins", function() {
-      return challenge({ title: "Count the Coins", skill: "money", need: 3 });
+      Sound.bell();
+      Game.notes(30, 6, 2.2);
+      yield wait(2300);
+      yield say(n, "Good things take time, just like fruit growing on a tree.");
+      yield giveSeed("patience");
     });
   };
-  TALK.mae = async function(n) {
-    await say(n, pick(['Fresh bread! Smell that? Jesus said, "I am the bread of life."', "I bake rolls every morning before the sun comes up!", "Sharing bread is the best way to make a friend."]));
-    if (flag("travelerMet") && !flag("innPaid")) await say(n, "A hurt traveler? Hosea at the inn will help. His inn is just down the lane.");
-    var c = await ask(n, "Want to help me count rolls for my baskets?", ["Yes! (\u2B50 stars)", "No, thanks"]);
-    if (c === 0) await challenge({ title: "Baker's Baskets", skill: "mult", need: 3 });
+  TALK.traveler = function(n) {
+    return __async(this, null, function* () {
+      if (hasSeed("kindness")) {
+        yield say(n, "My ankle is all better! I'll never forget your kindness.");
+        return;
+      }
+      if (flag("innPaid")) {
+        yield say(n, "Hello, friend! Hosea gave me a warm bed and a bowl of soup. My ankle feels much better.");
+        yield say(n, "Lots of people walked past me on the road. But you stopped to help.");
+        yield say(n, "You were just like the Good Samaritan in the story Jesus told!");
+        yield giveSeed("kindness");
+        return;
+      }
+      if (flag("travelerMet")) {
+        yield say(n, "Please ask Hosea at the inn if I can rest there. The inn is in Market Lane, south of the village.");
+        return;
+      }
+      yield say(n, "Ohh... help... I tripped on a rock and hurt my ankle.");
+      yield say(n, "Lots of people have walked right past me today.");
+      while (true) {
+        var c = yield ask("me", "What should I do?", ["Stop and help him", "Keep walking"]);
+        if (c === 0) break;
+        yield narrate("Hmm... Jesus told a story about a man who stopped to help someone hurt on the road. Maybe we should help.");
+      }
+      yield me("Don't worry! I'll help you.");
+      yield say(n, "Thank you! My name is Jonah. Could you ask Hosea at the inn if I can stay and rest? He's in Market Lane.");
+      yield say(n, "Here, take my coins to pay for the room.");
+      setFlag("travelerMet");
+    });
   };
-  TALK.silas = async function(n) {
-    if (hasSeed("goodness")) {
-      var c = await ask(n, "Welcome back, my honest friend! What can I do for you?", ["\u{1F3A9} Look at hats", "\u{1F9EE} Shop sums (\u2B50 stars)", "Just saying hi"]);
-      if (c === 0) {
+  TALK.hosea = function(n) {
+    return __async(this, null, function* () {
+      if (flag("travelerMet") && !flag("innPaid")) {
+        yield say(n, "A hurt traveler on the road? Of course he can stay here!");
+        yield say(n, "He sent his coins? Let's count them to be sure. Will you help me count?");
+        var r = yield challenge({ title: "Count the Coins", skill: "money", need: 3 });
+        if (!r.done) {
+          yield say(n, LATER);
+          return;
+        }
+        yield say(n, "That's plenty! I'll fetch him with my cart right away.");
         hideDialog();
-        await openShop();
-      } else if (c === 1) await challenge({ title: "Shop Sums", skill: "wordprob", need: 3 });
-      else await say(n, "Hello to you too!");
-      return;
-    }
-    if (flag("pouchFound")) {
-      await say(n, "My coin pouch! You found it and brought it back to me!");
-      await say(n, "Lots of people would have just kept it. That was honest and good!");
-      await say(n, "Now that I can think straight again, will you help me with my shop sums?");
-      var r = await challenge({ title: "Shop Sums", skill: "wordprob", need: 3 });
+        Game.moveTraveler();
+        yield narrate("Hosea brought Jonah to the inn and wrapped up his ankle.");
+        yield say(n, "Go say hello to Jonah. He's right here by the inn.");
+        setFlag("innPaid");
+        return;
+      }
+      yield say(n, pick(["Welcome to the Hopewell Inn! Nice and cozy.", "A kind word is like a warm blanket!", "We always have room for someone who needs help."]));
+      if (hasSeed("kindness")) yield replay(n, "Count coins", function() {
+        return challenge({ title: "Count the Coins", skill: "money", need: 3 });
+      });
+    });
+  };
+  TALK.mae = function(n) {
+    return __async(this, null, function* () {
+      yield say(n, pick(['Fresh bread! Smell that? Jesus said, "I am the bread of life."', "I bake rolls every morning before the sun comes up!", "Sharing bread is the best way to make a friend."]));
+      if (flag("travelerMet") && !flag("innPaid")) yield say(n, "A hurt traveler? Hosea at the inn will help. His inn is just down the lane.");
+      var c = yield ask(n, "Want to help me count rolls for my baskets?", ["Yes! (\u2B50 stars)", "No, thanks"]);
+      if (c === 0) yield challenge({ title: "Baker's Baskets", skill: "mult", need: 3 });
+    });
+  };
+  TALK.silas = function(n) {
+    return __async(this, null, function* () {
+      if (hasSeed("goodness")) {
+        var c = yield ask(n, "Welcome back, my honest friend! What can I do for you?", ["\u{1F3A9} Look at hats", "\u{1F9EE} Shop sums (\u2B50 stars)", "Just saying hi"]);
+        if (c === 0) {
+          hideDialog();
+          yield openShop();
+        } else if (c === 1) yield challenge({ title: "Shop Sums", skill: "wordprob", need: 3 });
+        else yield say(n, "Hello to you too!");
+        return;
+      }
+      if (flag("pouchFound")) {
+        yield say(n, "My coin pouch! You found it and brought it back to me!");
+        yield say(n, "Lots of people would have just kept it. That was honest and good!");
+        yield say(n, "Now that I can think straight again, will you help me with my shop sums?");
+        var r = yield challenge({ title: "Shop Sums", skill: "wordprob", need: 3 });
+        if (!r.done) {
+          yield say(n, LATER);
+          return;
+        }
+        yield say(n, "Thank you! From now on, my hat shop is open for you. Spend your \u2B50 stars anytime!");
+        yield giveSeed("goodness");
+        return;
+      }
+      yield say(n, "Oh no, oh no! I dropped my coin pouch somewhere around the market!");
+      yield say(n, "I'm so upset I can't even do my sums. If you see it, would you let me know?");
+      setFlag("silasAsked");
+    });
+  };
+  TALK.pouch = function() {
+    return __async(this, null, function* () {
+      yield narrate("You found a little coin pouch! It's full of shiny coins.");
+      while (true) {
+        var c = yield ask("me", "What should I do?", ["Find out who lost it", "Keep it for myself"]);
+        if (c === 0) break;
+        yield narrate("Hmm... it doesn't belong to you. Someone might be sad and worried. Goodness means doing what's right.");
+      }
+      yield me("I'll find the owner!");
+      yield narrate(flag("silasAsked") ? "Silas the shopkeeper said he lost a pouch!" : "Maybe someone in Market Lane is missing it.");
+      setFlag("pouchFound");
+    });
+  };
+  TALK.ezra = function(n) {
+    return __async(this, null, function* () {
+      if (flag("bridgeFixed")) {
+        yield say(n, "A promise is like a bridge. People count on it!");
+        yield replay(n, "Plank puzzles", function() {
+          return challenge({ title: "Bridge Planks", skill: "place", need: 4 });
+        });
+        return;
+      }
+      yield say(n, "Howdy! I'm Ezra the builder. I promised the village I'd fix this bridge, and I always keep my promises!");
+      yield say(n, "But the storm mixed up my planks. Each plank has a number, and I need exactly the right ones.");
+      var c = yield ask(n, "Will you help me find the right planks?", ["Let's build!", "Maybe later"]);
+      if (c === 1) {
+        yield say(n, LATER);
+        return;
+      }
+      var r = yield challenge({ title: "Bridge Planks", skill: "place", need: 4 });
       if (!r.done) {
-        await say(n, LATER);
+        yield say(n, LATER);
         return;
       }
-      await say(n, "Thank you! From now on, my hat shop is open for you. Spend your \u2B50 stars anytime!");
-      await giveSeed("goodness");
-      return;
-    }
-    await say(n, "Oh no, oh no! I dropped my coin pouch somewhere around the market!");
-    await say(n, "I'm so upset I can't even do my sums. If you see it, would you let me know?");
-    setFlag("silasAsked");
-  };
-  TALK.pouch = async function() {
-    await narrate("You found a little coin pouch! It's full of shiny coins.");
-    while (true) {
-      var c = await ask("me", "What should I do?", ["Find out who lost it", "Keep it for myself"]);
-      if (c === 0) break;
-      await narrate("Hmm... it doesn't belong to you. Someone might be sad and worried. Goodness means doing what's right.");
-    }
-    await me("I'll find the owner!");
-    await narrate(flag("silasAsked") ? "Silas the shopkeeper said he lost a pouch!" : "Maybe someone in Market Lane is missing it.");
-    setFlag("pouchFound");
-  };
-  TALK.ezra = async function(n) {
-    if (flag("bridgeFixed")) {
-      await say(n, "A promise is like a bridge. People count on it!");
-      await replay(n, "Plank puzzles", function() {
-        return challenge({ title: "Bridge Planks", skill: "place", need: 4 });
-      });
-      return;
-    }
-    await say(n, "Howdy! I'm Ezra the builder. I promised the village I'd fix this bridge, and I always keep my promises!");
-    await say(n, "But the storm mixed up my planks. Each plank has a number, and I need exactly the right ones.");
-    var c = await ask(n, "Will you help me find the right planks?", ["Let's build!", "Maybe later"]);
-    if (c === 1) {
-      await say(n, LATER);
-      return;
-    }
-    var r = await challenge({ title: "Bridge Planks", skill: "place", need: 4 });
-    if (!r.done) {
-      await say(n, LATER);
-      return;
-    }
-    hideDialog();
-    await narrate("Hammer, hammer... BANG! Saw, saw... CLUNK!");
-    Game.fixBridge();
-    await say(n, "The bridge is fixed! Promise kept!");
-    await say(n, "Now you can cross the river to the Whispering Woods.");
-    await giveSeed("faithfulness");
-  };
-  TALK.barnaby = async function(n) {
-    if (hasSeed("gentleness")) {
-      await say(n, "Come visit my flowers anytime! Just walk on the path, please. Heh heh.");
-      await replay(n, "Spell kind words", function() {
-        return spellChallenge({ title: "Kind Words", need: 3 });
-      });
-      return;
-    }
-    setFlag("barnabyMet");
-    await say(n, "HMPH! What do YOU want? Kids are always stomping on my flowers!");
-    while (true) {
-      var c = await ask("me", "What should I say?", ['Shout back: "I didn\'t do it!"', 'Say gently: "I\'m sorry. Can I help?"']);
-      if (c === 1) break;
-      await say(n, "SEE? Nobody ever listens to me!");
-      await narrate("Hmm... harsh words made him even grumpier. Let's try a gentle answer.");
-    }
-    await say(n, "...Oh. Well. Nobody has asked me that in a long time.");
-    await say(n, "The wind blew the letters off my garden sign. It used to have kind words on it. Can you put them back?");
-    var r = await spellChallenge({ title: "Kind Words", need: 3 });
-    if (!r.done) {
-      await say(n, "Hmph. Maybe later, then.");
-      return;
-    }
-    await say(n, "Look at that! My sign looks wonderful again.");
-    await say(n, "I suppose I have been a bit grumpy. Thank you for being so gentle with an old man.");
-    await giveSeed("gentleness");
-  };
-  TALK.hannah = async function(n) {
-    if (hasSeed("selfcontrol")) {
-      await say(n, "The lamps of the valley are shining bright, thanks to you!");
-      await replay(n, "Catch fireflies", function() {
-        return fireflyGame({ need: 6 });
-      });
-      return;
-    }
-    await say(n, "Shh... welcome to Firefly Glade. I'm Hannah. I light the lamps of the valley with firefly glow.");
-    await say(n, "But you can only catch a firefly that shines the right answer. If you rush and grab the wrong one, it flies away!");
-    await say(n, "It takes self-control: STOP, THINK, then TAP.");
-    var c = await ask(n, "Ready to try?", ["I'm ready!", "Not yet"]);
-    if (c === 1) {
-      await say(n, LATER);
-      return;
-    }
-    var r = await fireflyGame({ need: 6 });
-    if (!r.done) {
-      await say(n, LATER);
-      return;
-    }
-    await say(n, "Wonderful! You were calm and careful. Now the lamps will glow all night long.");
-    await giveSeed("selfcontrol");
-  };
-  TALK.lena = async function(n) {
-    if (!flag("lenaMet")) {
-      await say(n, "Welcome to the Hopewell Library! I'm Lena. Books are like windows to the whole world.");
-      setFlag("lenaMet");
-    }
-    var c = await ask(n, "What would you like to do?", ["\u{1F4D6} Story Time", "\u{1F4DA} Word Game", "Just looking"]);
-    var r = null;
-    if (c === 0) r = await readingChallenge(n);
-    else if (c === 1) r = await challenge({ title: "Word Game", skill: "words", need: 4 });
-    else {
-      await say(n, "Take your time! Reading makes your mind grow strong.");
-      return;
-    }
-    if (r && r.done) {
-      S.bookmarks = (S.bookmarks || 0) + 1;
-      if (S.bookmarks === 3) {
-        S.stars += 5;
-        await say(n, "Three visits! Here is a Golden Bookmark, plus 5 bonus stars! \u2B50");
-      } else await say(n, "Well done! Come back for another one anytime.");
-    }
-  };
-  async function plantSeeds() {
-    var planted = [];
-    for (var i = 0; i < FRUITS.length; i++) {
-      var id = FRUITS[i].id;
-      if (S.seeds[id] && !S.planted[id]) {
-        S.planted[id] = true;
-        S.seeds[id] = false;
-        planted.push(i);
-      }
-    }
-    if (!planted.length) return;
-    saveGame();
-    updateHUD();
-    hideDialog();
-    Sound.bloom();
-    for (var j = 0; j < planted.length; j++) {
-      var p = POI.plots[planted[j]];
-      Game.burst(p[0], p[1], FRUITS[planted[j]].color);
-    }
-    await wait(900);
-    var names = planted.map(function(i2) {
-      return FRUITS[i2].name;
-    }).join(", ");
-    await narrate("You planted the Seed" + (planted.length > 1 ? "s" : "") + " of " + names + "! \u{1F331}");
-    var n = plantedCount();
-    if (n >= 9) {
-      await endingScene();
-      return;
-    }
-    if (n === 1) await narrate("Look! Tiny buds are growing on the Great Tree!");
-    else if (n === 4) await narrate("The Great Tree is growing green leaves!");
-    else await narrate(n + " of 9 seeds planted. The garden is growing!");
-  }
-  async function interactTile(x, y) {
-    var t = tget(x, y), key = x + "," + y;
-    if (t === T.PLOT) {
-      var idx = -1;
-      for (var i = 0; i < POI.plots.length; i++) if (POI.plots[i][0] === x && POI.plots[i][1] === y) idx = i;
-      if (hasUnplanted()) {
-        await plantSeeds();
-        return;
-      }
-      var f = FRUITS[idx];
-      if (S.planted[f.id]) await narrate("The Seed of " + f.name + " " + f.emoji + " is growing here!");
-      else await narrate("This garden plot is waiting for the Seed of " + f.name + ".");
-      return;
-    }
-    if (t === T.SIGN) {
-      var s = SIGNS[key];
-      if (s === "practice") {
-        await narrate("\u{1F4CB} The Practice Board! Practice anything you like and earn \u2B50 stars.");
-        hideDialog();
-        await openPractice();
-        return;
-      }
-      var txt = {
-        garden: "The Great Garden of Hopewell. Plant the nine seeds and see what grows!",
-        bridge: flag("bridgeFixed") ? "West: Whispering Woods. East: Hopewell Village." : "BRIDGE CLOSED for repairs! Ask Ezra the builder.",
-        woods: "Whispering Woods. North: Firefly Glade. South: Barnaby's Cabin and Mirror Lake.",
-        orchard: "Apple Orchard. Please share!",
-        tower: "The Bell Tower. Clocks fixed by Tobias."
-      }[s] || "The sign is too faded to read.";
-      await narrate("\u{1F4DC} " + txt);
-      return;
-    }
-    if (t === T.DOOR) {
-      var h = null;
-      for (var k = 0; k < houses.length; k++) if (houses[k].doorX === x && houses[k].doorY === y) h = houses[k];
-      var msg = { Home: "This is your home! There's an adventure waiting outside.", Ruth: "Grandma Ruth's cottage smells like cinnamon. She's out in the garden.", "Bell Tower": "Tick... tock... tick... tock...", Library: "The library is quiet. Lena is right outside.", Bakery: "Mmm, fresh bread! Mae is out front.", Inn: "The Hopewell Inn. A cozy place to rest.", Shop: "Silas's Shop. Hats, ribbons, and honey!", Barnaby: "A little wooden cabin with flower boxes." }[h ? h.name : ""] || "Knock, knock!";
-      await narrate(msg);
-      return;
-    }
-    if (t === T.FOUNTAIN) {
-      await narrate("The fountain sparkles in the sunshine. Splash!");
-      return;
-    }
-    if (t === T.BROKEN) {
-      await narrate("The bridge is broken! Ezra the builder might be able to fix it.");
-      return;
-    }
-    if (t === T.BLOCK) {
-      await narrate(["The Great Tree is bare and gray. It needs the nine seeds.", "The Great Tree has tiny buds!", "The Great Tree is green and growing!", "The Great Tree is blooming with all nine fruits! It is very good."][treeStage()]);
-      return;
-    }
-    if (t === T.APPLE) {
-      await narrate("A tree full of red apples! \u{1F34E}");
-      return;
-    }
-    if (t === T.BED) {
-      await narrate("Mr. Barnaby's flowers are beautiful. Better not step on them!");
-      return;
-    }
-  }
-  async function interactCreature(cr) {
-    if (cr.id === "lostSheep") return TALK.lostSheep();
-    Game.heart(cr.x, cr.y);
-    if (cr.kind === "sheep") {
-      Sound.tap();
-      await narrate(pick(["Baa!", "Baaaa! The sheep is soft and fluffy.", "The sheep munches some grass."]));
-    } else if (cr.kind === "chicken") {
-      await narrate(pick(["Bawk bawk!", "The chicken pecks at some seeds.", "Cluck!"]));
-    } else if (cr.kind === "cat") {
-      await narrate(pick(["Purrrr... The cat loves being petted.", "Mew!", "The cat stretches in the sun."]));
-    }
-  }
-  async function endingScene() {
-    hideDialog();
-    Game.gather();
-    Sound.bloom();
-    Game.confetti();
-    await wait(1200);
-    await narrate("The ground rumbles... the branches stretch... and the Great Tree BLOOMS with all nine fruits!");
-    var ruth = NPC_BY_ID.ruth;
-    await say(ruth, "Oh, {name}! Look at it! The Great Tree is more beautiful than ever!");
-    await say(ruth, 'The Bible says a person who loves God is "like a tree planted by the streams of water, that produces its fruit in its season." (Psalm 1:3)');
-    await say(ruth, "You showed love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.");
-    await say(ruth, "That good fruit grew in YOU, and now the whole valley is blessed!");
-    await say(NPC_BY_ID.miriam, "Let's sing our song for the celebration!");
-    hideDialog();
-    var d = Sound.song() || 4;
-    Game.notes(30, 22, d);
-    await wait(d * 1e3 + 300);
-    setFlag("ending");
-    var total = 0, right = 0;
-    for (var k in S.stats) {
-      total += S.stats[k].a;
-      right += S.stats[k].c;
-    }
-    var card = openModal("seed");
-    card.innerHTML = '<div class="seedreveal"><div class="glow">\u{1F333}</div><h2>The End... for now!</h2><p>' + esc(S.name) + ' planted all nine seeds and brought the Great Tree back to life!</p><p class="big">' + FRUITS.map(function(f) {
-      return f.emoji;
-    }).join(" ") + "</p><p>You answered <b>" + right + "</b> questions right on the first try and earned <b>\u2B50 " + S.stars + '</b> stars.</p><p class="small">Keep exploring! Find every Star Gem, buy hats from Silas, and practice at the Practice Board.</p><button class="btn big ok">Keep playing!</button></div>';
-    Voice.speak("The End, for now! You brought the Great Tree back to life!");
-    await new Promise(function(res) {
-      onPress(card.querySelector(".ok"), function() {
-        closeModal();
-        res();
-      });
+      hideDialog();
+      yield narrate("Hammer, hammer... BANG! Saw, saw... CLUNK!");
+      Game.fixBridge();
+      yield say(n, "The bridge is fixed! Promise kept!");
+      yield say(n, "Now you can cross the river to the Whispering Woods.");
+      yield giveSeed("faithfulness");
     });
-    Game.ungather();
+  };
+  TALK.barnaby = function(n) {
+    return __async(this, null, function* () {
+      if (hasSeed("gentleness")) {
+        yield say(n, "Come visit my flowers anytime! Just walk on the path, please. Heh heh.");
+        yield replay(n, "Spell kind words", function() {
+          return spellChallenge({ title: "Kind Words", need: 3 });
+        });
+        return;
+      }
+      setFlag("barnabyMet");
+      yield say(n, "HMPH! What do YOU want? Kids are always stomping on my flowers!");
+      while (true) {
+        var c = yield ask("me", "What should I say?", ['Shout back: "I didn\'t do it!"', 'Say gently: "I\'m sorry. Can I help?"']);
+        if (c === 1) break;
+        yield say(n, "SEE? Nobody ever listens to me!");
+        yield narrate("Hmm... harsh words made him even grumpier. Let's try a gentle answer.");
+      }
+      yield say(n, "...Oh. Well. Nobody has asked me that in a long time.");
+      yield say(n, "The wind blew the letters off my garden sign. It used to have kind words on it. Can you put them back?");
+      var r = yield spellChallenge({ title: "Kind Words", need: 3 });
+      if (!r.done) {
+        yield say(n, "Hmph. Maybe later, then.");
+        return;
+      }
+      yield say(n, "Look at that! My sign looks wonderful again.");
+      yield say(n, "I suppose I have been a bit grumpy. Thank you for being so gentle with an old man.");
+      yield giveSeed("gentleness");
+    });
+  };
+  TALK.hannah = function(n) {
+    return __async(this, null, function* () {
+      if (hasSeed("selfcontrol")) {
+        yield say(n, "The lamps of the valley are shining bright, thanks to you!");
+        yield replay(n, "Catch fireflies", function() {
+          return fireflyGame({ need: 6 });
+        });
+        return;
+      }
+      yield say(n, "Shh... welcome to Firefly Glade. I'm Hannah. I light the lamps of the valley with firefly glow.");
+      yield say(n, "But you can only catch a firefly that shines the right answer. If you rush and grab the wrong one, it flies away!");
+      yield say(n, "It takes self-control: STOP, THINK, then TAP.");
+      var c = yield ask(n, "Ready to try?", ["I'm ready!", "Not yet"]);
+      if (c === 1) {
+        yield say(n, LATER);
+        return;
+      }
+      var r = yield fireflyGame({ need: 6 });
+      if (!r.done) {
+        yield say(n, LATER);
+        return;
+      }
+      yield say(n, "Wonderful! You were calm and careful. Now the lamps will glow all night long.");
+      yield giveSeed("selfcontrol");
+    });
+  };
+  TALK.lena = function(n) {
+    return __async(this, null, function* () {
+      if (!flag("lenaMet")) {
+        yield say(n, "Welcome to the Hopewell Library! I'm Lena. Books are like windows to the whole world.");
+        setFlag("lenaMet");
+      }
+      var c = yield ask(n, "What would you like to do?", ["\u{1F4D6} Story Time", "\u{1F4DA} Word Game", "Just looking"]);
+      var r = null;
+      if (c === 0) r = yield readingChallenge(n);
+      else if (c === 1) r = yield challenge({ title: "Word Game", skill: "words", need: 4 });
+      else {
+        yield say(n, "Take your time! Reading makes your mind grow strong.");
+        return;
+      }
+      if (r && r.done) {
+        S.bookmarks = (S.bookmarks || 0) + 1;
+        if (S.bookmarks === 3) {
+          S.stars += 5;
+          yield say(n, "Three visits! Here is a Golden Bookmark, plus 5 bonus stars! \u2B50");
+        } else yield say(n, "Well done! Come back for another one anytime.");
+      }
+    });
+  };
+  function plantSeeds() {
+    return __async(this, null, function* () {
+      var planted = [];
+      for (var i = 0; i < FRUITS.length; i++) {
+        var id = FRUITS[i].id;
+        if (S.seeds[id] && !S.planted[id]) {
+          S.planted[id] = true;
+          S.seeds[id] = false;
+          planted.push(i);
+        }
+      }
+      if (!planted.length) return;
+      saveGame();
+      updateHUD();
+      hideDialog();
+      Sound.bloom();
+      for (var j = 0; j < planted.length; j++) {
+        var p = POI.plots[planted[j]];
+        Game.burst(p[0], p[1], FRUITS[planted[j]].color);
+      }
+      yield wait(900);
+      var names = planted.map(function(i2) {
+        return FRUITS[i2].name;
+      }).join(", ");
+      yield narrate("You planted the Seed" + (planted.length > 1 ? "s" : "") + " of " + names + "! \u{1F331}");
+      var n = plantedCount();
+      if (n >= 9) {
+        yield endingScene();
+        return;
+      }
+      if (n === 1) yield narrate("Look! Tiny buds are growing on the Great Tree!");
+      else if (n === 4) yield narrate("The Great Tree is growing green leaves!");
+      else yield narrate(n + " of 9 seeds planted. The garden is growing!");
+    });
   }
-  async function introScene() {
-    await narrate('Long ago, God made a beautiful world. "God saw everything that he had made, and, behold, it was very good." (Genesis 1:31)');
-    await narrate("In the little valley of Hopewell, the Great Tree used to bloom with nine wonderful fruits.");
-    await narrate("But now its branches are bare, and Grandma Ruth needs your help, {name}!");
-    await narrate("Tap the ground to walk, or use the arrow buttons. Tap a person to talk. Find Grandma Ruth in the village garden!");
+  function interactTile(x, y) {
+    return __async(this, null, function* () {
+      var t = tget(x, y), key = x + "," + y;
+      if (t === T.PLOT) {
+        var idx = -1;
+        for (var i = 0; i < POI.plots.length; i++) if (POI.plots[i][0] === x && POI.plots[i][1] === y) idx = i;
+        if (hasUnplanted()) {
+          yield plantSeeds();
+          return;
+        }
+        var f = FRUITS[idx];
+        if (S.planted[f.id]) yield narrate("The Seed of " + f.name + " " + f.emoji + " is growing here!");
+        else yield narrate("This garden plot is waiting for the Seed of " + f.name + ".");
+        return;
+      }
+      if (t === T.SIGN) {
+        var s = SIGNS[key];
+        if (s === "practice") {
+          yield narrate("\u{1F4CB} The Practice Board! Practice anything you like and earn \u2B50 stars.");
+          hideDialog();
+          yield openPractice();
+          return;
+        }
+        var txt = {
+          garden: "The Great Garden of Hopewell. Plant the nine seeds and see what grows!",
+          bridge: flag("bridgeFixed") ? "West: Whispering Woods. East: Hopewell Village." : "BRIDGE CLOSED for repairs! Ask Ezra the builder.",
+          woods: "Whispering Woods. North: Firefly Glade. South: Barnaby's Cabin and Mirror Lake.",
+          orchard: "Apple Orchard. Please share!",
+          tower: "The Bell Tower. Clocks fixed by Tobias."
+        }[s] || "The sign is too faded to read.";
+        yield narrate("\u{1F4DC} " + txt);
+        return;
+      }
+      if (t === T.DOOR) {
+        var h = null;
+        for (var k = 0; k < houses.length; k++) if (houses[k].doorX === x && houses[k].doorY === y) h = houses[k];
+        var msg = { Home: "This is your home! There's an adventure waiting outside.", Ruth: "Grandma Ruth's cottage smells like cinnamon. She's out in the garden.", "Bell Tower": "Tick... tock... tick... tock...", Library: "The library is quiet. Lena is right outside.", Bakery: "Mmm, fresh bread! Mae is out front.", Inn: "The Hopewell Inn. A cozy place to rest.", Shop: "Silas's Shop. Hats, ribbons, and honey!", Barnaby: "A little wooden cabin with flower boxes." }[h ? h.name : ""] || "Knock, knock!";
+        yield narrate(msg);
+        return;
+      }
+      if (t === T.FOUNTAIN) {
+        yield narrate("The fountain sparkles in the sunshine. Splash!");
+        return;
+      }
+      if (t === T.BROKEN) {
+        yield narrate("The bridge is broken! Ezra the builder might be able to fix it.");
+        return;
+      }
+      if (t === T.BLOCK) {
+        yield narrate(["The Great Tree is bare and gray. It needs the nine seeds.", "The Great Tree has tiny buds!", "The Great Tree is green and growing!", "The Great Tree is blooming with all nine fruits! It is very good."][treeStage()]);
+        return;
+      }
+      if (t === T.APPLE) {
+        yield narrate("A tree full of red apples! \u{1F34E}");
+        return;
+      }
+      if (t === T.BED) {
+        yield narrate("Mr. Barnaby's flowers are beautiful. Better not step on them!");
+        return;
+      }
+    });
+  }
+  function interactCreature(cr) {
+    return __async(this, null, function* () {
+      if (cr.id === "lostSheep") return TALK.lostSheep();
+      Game.heart(cr.x, cr.y);
+      if (cr.kind === "sheep") {
+        Sound.tap();
+        yield narrate(pick(["Baa!", "Baaaa! The sheep is soft and fluffy.", "The sheep munches some grass."]));
+      } else if (cr.kind === "chicken") {
+        yield narrate(pick(["Bawk bawk!", "The chicken pecks at some seeds.", "Cluck!"]));
+      } else if (cr.kind === "cat") {
+        yield narrate(pick(["Purrrr... The cat loves being petted.", "Mew!", "The cat stretches in the sun."]));
+      }
+    });
+  }
+  function endingScene() {
+    return __async(this, null, function* () {
+      hideDialog();
+      Game.gather();
+      Sound.bloom();
+      Game.confetti();
+      yield wait(1200);
+      yield narrate("The ground rumbles... the branches stretch... and the Great Tree BLOOMS with all nine fruits!");
+      var ruth = NPC_BY_ID.ruth;
+      yield say(ruth, "Oh, {name}! Look at it! The Great Tree is more beautiful than ever!");
+      yield say(ruth, 'The Bible says a person who loves God is "like a tree planted by the streams of water, that produces its fruit in its season." (Psalm 1:3)');
+      yield say(ruth, "You showed love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.");
+      yield say(ruth, "That good fruit grew in YOU, and now the whole valley is blessed!");
+      yield say(NPC_BY_ID.miriam, "Let's sing our song for the celebration!");
+      hideDialog();
+      var d = Sound.song() || 4;
+      Game.notes(30, 22, d);
+      yield wait(d * 1e3 + 300);
+      setFlag("ending");
+      var total = 0, right = 0;
+      for (var k in S.stats) {
+        total += S.stats[k].a;
+        right += S.stats[k].c;
+      }
+      var card = openModal("seed");
+      card.innerHTML = '<div class="seedreveal"><div class="glow">\u{1F333}</div><h2>The End... for now!</h2><p>' + esc(S.name) + ' planted all nine seeds and brought the Great Tree back to life!</p><p class="big">' + FRUITS.map(function(f) {
+        return f.emoji;
+      }).join(" ") + "</p><p>You answered <b>" + right + "</b> questions right on the first try and earned <b>\u2B50 " + S.stars + '</b> stars.</p><p class="small">Keep exploring! Find every Star Gem, buy hats from Silas, and practice at the Practice Board.</p><button class="btn big ok">Keep playing!</button></div>';
+      Voice.speak("The End, for now! You brought the Great Tree back to life!");
+      yield new Promise(function(res) {
+        onPress(card.querySelector(".ok"), function() {
+          closeModal();
+          res();
+        });
+      });
+      Game.ungather();
+    });
+  }
+  function introScene() {
+    return __async(this, null, function* () {
+      yield narrate('Long ago, God made a beautiful world. "God saw everything that he had made, and, behold, it was very good." (Genesis 1:31)');
+      yield narrate("In the little valley of Hopewell, the Great Tree used to bloom with nine wonderful fruits.");
+      yield narrate("But now its branches are bare, and Grandma Ruth needs your help, {name}!");
+      yield narrate("Tap the ground to walk, or use the arrow buttons. Tap a person to talk. Find Grandma Ruth in the village garden!");
+    });
   }
   var Game = /* @__PURE__ */ (function() {
     var view, vc, mapCv, mc, scale = 3, VW = 320, VH = 240;

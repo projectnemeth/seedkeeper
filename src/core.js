@@ -142,24 +142,54 @@ var Voice = (function () {
     t = t.replace(/\.\.\./g, ', ');
     return t.replace(/\s+/g, ' ').trim();
   }
+  var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var current = null, token = 0, pendingReq = null;            // keep a reference so old WebKit doesn't garbage-collect the utterance mid-sentence
+  function make(text, vol) {
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = IS_IOS ? 1 : 0.9;              // old iOS uses a different rate scale; 1 = normal speed there
+    if (vol != null) u.volume = vol;
+    if (!IS_IOS) { var v = pickVoice(); if (v) u.voice = v; } // iOS: let the system pick its default English voice
+    return u;
+  }
+  function doSpeak(text) {
+    var ss = window.speechSynthesis;
+    try { if (ss.paused) ss.resume(); current = make(text); ss.speak(current); } catch (e) {}
+  }
   return {
+    // Called from a real touchend/click: iOS only lets speech start from a user gesture.
     unlock: function () {
-      if (unlocked || !window.speechSynthesis) return;
+      var ss = window.speechSynthesis;
+      if (unlocked || !ss) return;
       unlocked = true;
-      try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+      // If a line was requested moments ago (before iOS allowed speech), say it now from inside the tap.
+      var pend = (pendingReq && Date.now() - pendingReq.t < 2500) ? pendingReq.text : null;
+      pendingReq = null;
+      try { if (ss.paused) ss.resume(); current = pend ? make(pend) : make('.', 0.01); ss.speak(current); } catch (e) {}
     },
     speak: function (text, force) {
-      if (!window.speechSynthesis || !S) return;
+      var ss = window.speechSynthesis;
+      if (!ss || !S) return;
       if (!S.readAloud && !force) return;
-      try {
-        speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(clean(text));
-        u.rate = 0.9; u.pitch = 1.05; u.lang = 'en-US';
-        var v = pickVoice(); if (v) u.voice = v;
-        speechSynthesis.speak(u);
-      } catch (e) {}
+      text = clean(text);
+      if (!text) return;
+      var my = ++token;
+      if (!unlocked) pendingReq = { text: text, t: Date.now() };
+      // Older Safari silently drops an utterance queued right after cancel(), so only cancel
+      // when something is actually playing, then wait a moment before speaking.
+      if (ss.speaking || ss.pending) {
+        try { ss.cancel(); } catch (e) {}
+        setTimeout(function () { if (my === token) doSpeak(text); }, 120);
+      } else doSpeak(text);
     },
-    stop: function () { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+    stop: function () { token++; try { var ss = window.speechSynthesis; if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) {} },
+    status: function () {
+      var ss = window.speechSynthesis;
+      if (!ss) return 'This browser has no text-to-speech.';
+      var n = 0; try { n = (ss.getVoices() || []).length; } catch (e) {}
+      return 'Speech available' + (n ? ' (' + n + ' voices)' : '') + (unlocked ? '' : ', waiting for first tap');
+    },
+    test: function () { unlocked = false; this.unlock(); var self = this; setTimeout(function () { self.speak('Hello! Read aloud is working.', true); }, 300); }
   };
 })();
 if (window.speechSynthesis && speechSynthesis.addEventListener) { try { speechSynthesis.addEventListener('voiceschanged', function () {}); } catch (e) {} }
@@ -174,8 +204,15 @@ function onPress(elem, fn, upFn) {
   elem.addEventListener('mouseup', function (e) { if (touched) return; if (upFn) upFn(e); });
   elem.addEventListener('mouseleave', function (e) { if (touched) return; if (upFn) upFn(e); });
 }
-var _gestured = false;
+var _gestured = false, _audioTaps = 0;
 function firstGesture() {
   if (_gestured) return; _gestured = true;
-  Sound.unlock(); Voice.unlock();
+  Sound.unlock();
 }
+function gestureEnd() {
+  if (_audioTaps < 4) { _audioTaps++; Sound.unlock(); }
+  Voice.unlock();
+}
+document.addEventListener('touchend', gestureEnd, true);
+document.addEventListener('click', gestureEnd, true);
+document.addEventListener('mouseup', gestureEnd, true);
